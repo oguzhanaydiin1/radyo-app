@@ -212,7 +212,7 @@
           <a class="btn big" href="https://api.oalabs.dev/indir/kopru/android"><svg class="os" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Android için indir</a>
         </div>
         <p class="meta" data-meta>Windows 10 ve 11 · Android 7 ve üstü · Ücretsiz</p>
-        <a class="lock" href="#guvenlik"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Uçtan uca şifreli:</b> aynı Wi-Fi'de doğrudan, uzaktayken de yalnız senin cihazlarında açılır.</span></a>
+        <a class="lock" href="guvenlik/"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Kuantuma dayanıklı şifreleme:</b> üç ayrı matematik, her bağlantıda yeni anahtar. Nasıl çalıştığını gör →</span></a>
       </div>
 
       <div class="devices" aria-hidden="true">
@@ -397,12 +397,13 @@
         </article>
         <article class="grp" id="guvenlik">
           <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-          <h3>Uçtan uca şifreli</h3>
+          <h3>Kuantuma dayanıklı şifreleme</h3>
           <ul>
-            <li>Aynı Wi-Fi'de dosyalar <b>cihazdan cihaza</b> gider</li>
-            <li>Her şey <b>uçtan uca şifreli</b> (ChaCha20-Poly1305)</li>
+            <li>Her bağlantıda <b>yeni anahtar:</b> X25519 + ML-KEM-1024 + HQC, üçü birden</li>
+            <li>Veri <b>ChaCha20-Poly1305</b> ile; aynı Wi-Fi'de <b>cihazdan cihaza</b></li>
             <li>Uzaktayken sunucudan geçse de <b>sunucu içeriği göremez</b></li>
-            <li>Hesap gerekmez, veri toplanmaz</li>
+            <li>Güncellemeler <b>üç imzalı</b>; hesap gerekmez, veri toplanmaz</li>
+            <li><a href="guvenlik/">Güvenlik sayfası: nasıl çalışıyor? →</a></li>
           </ul>
         </article>
       </div>

@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security — Pusula Köprü</title>
+  <meta name="description" content="Pusula Köprü protects everything between your paired devices with three independent kinds of math: X25519, ML-KEM-1024 and HQC. A new key for every connection, triple-signed updates, open source.">
+  <meta name="theme-color" content="#0D0F16">
+  <link rel="canonical" href="https://oalabs.dev/en/kopru/security/">
+  <link rel="alternate" hreflang="tr" href="https://oalabs.dev/kopru/guvenlik/">
+  <link rel="alternate" hreflang="en" href="https://oalabs.dev/en/kopru/security/">
+  <link rel="alternate" hreflang="x-default" href="https://oalabs.dev/kopru/guvenlik/">
+  <meta property="og:title" content="Pusula Köprü security: ready for the quantum era">
+  <meta property="og:description" content="Three independent kinds of math, a new key for every connection, triple-signed updates. Open source.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="OA Labs">
+  <meta property="og:image" content="https://oalabs.dev/kopru/img/icon.png">
+  <link rel="icon" href="/kopru/img/favicon.png">
+  <link rel="preload" href="/fonts/dm-sans-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    body { overflow-x: clip; }
+    .dsp { font-family: var(--display); font-weight: 800; letter-spacing: -0.035em; }
+
+    /* Açılış */
+    .hero { padding: 96px 0 48px; text-align: center; position: relative; }
+    .hero::before { content: ''; position: absolute; left: 50%; top: 40px; width: min(760px, 100vw); height: 760px; transform: translateX(-50%); background: radial-gradient(circle, rgba(91,196,140,.12), transparent 62%); pointer-events: none; }
+    .hero .wrap { position: relative; }
+    .hero .kick { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px; padding: 8px 16px 8px 10px; border-radius: 999px; background: rgba(91,196,140,.10); border: 1px solid rgba(91,196,140,.28); color: var(--text-2); font-size: 15px; }
+    .hero .kick .ic { width: 28px; height: 28px; border-radius: 50%; background: rgba(91,196,140,.18); color: var(--green); display: grid; place-items: center; }
+    .hero h1 { margin: 0; font-size: clamp(56px, 9vw, 132px); line-height: .92; }
+    .hero .tag { margin: 26px auto 0; max-width: 22em; font-size: clamp(21px, 2.6vw, 32px); line-height: 1.2; color: var(--text-2); letter-spacing: -0.02em; }
+
+    .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 64px; text-align: left; }
+    .tri { border-radius: 22px; background: var(--surface); border: 1px solid var(--border); padding: 26px 24px; }
+    .tri .n { font: 800 15px/1 var(--display); color: var(--green); letter-spacing: .02em; }
+    .tri h3 { margin: 12px 0 8px; font: 800 23px/1.15 var(--display); letter-spacing: -0.02em; }
+    .tri p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.5; }
+
+    /* Bölümler */
+    .sec { padding: 88px 0 0; }
+    .sec-head { max-width: 780px; margin-bottom: 32px; }
+    .sec-head .ey { margin: 0 0 12px; color: var(--amber); font-weight: 600; font-size: 15px; letter-spacing: .02em; text-transform: uppercase; }
+    .sec-head h2 { margin: 0 0 16px; font-size: clamp(36px, 4.6vw, 60px); line-height: 1; }
+    .sec-head p { margin: 0 0 12px; color: var(--text-2); font-size: 18.5px; }
+    .prose { max-width: 780px; color: var(--text-2); font-size: 18px; }
+    .prose p { margin: 0 0 14px; }
+    .prose b { color: var(--text); }
+
+    /* Üç katman çizimi */
+    .layers { border-radius: 30px; background: var(--surface); border: 1px solid var(--border); padding: 44px; display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, .75fr); gap: 28px; align-items: center; position: relative; overflow: hidden; }
+    .layers::before { content: ''; position: absolute; right: -120px; top: -160px; width: 520px; height: 520px; background: radial-gradient(circle, rgba(242,165,65,.12), transparent 65%); pointer-events: none; }
+    .lay { display: grid; gap: 14px; position: relative; }
+    .lay-row { display: flex; gap: 16px; align-items: flex-start; border-radius: 18px; background: var(--bg-2); border: 1px solid var(--border-2); padding: 18px 20px; }
+    .lay-row .badge { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font: 800 15px/1 var(--display); }
+    .lay-row:nth-child(1) .badge { background: rgba(110,168,254,.15); color: var(--blue); }
+    .lay-row:nth-child(2) .badge { background: rgba(91,196,140,.15); color: var(--green); }
+    .lay-row:nth-child(3) .badge { background: rgba(242,165,65,.15); color: var(--amber); }
+    .lay-row b { display: block; font: 800 19px/1.2 var(--display); letter-spacing: -0.01em; }
+    .lay-row b small { font: 600 12.5px/1 var(--body); color: var(--muted); margin-left: 8px; letter-spacing: 0; }
+    .lay-row span { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .merge { color: var(--faint); display: grid; justify-items: center; gap: 8px; font-size: 13px; font-weight: 600; text-align: center; }
+    .merge svg { width: 54px; height: 54px; }
+    .key { position: relative; border-radius: 22px; padding: 28px 24px; text-align: center; background: rgba(242,165,65,.10); border: 2px solid var(--amber); }
+    .key .ki { width: 58px; height: 58px; border-radius: 18px; margin: 0 auto 14px; display: grid; place-items: center; background: var(--amber); color: var(--amber-ink); }
+    .key b { display: block; font: 800 24px/1.1 var(--display); letter-spacing: -0.02em; }
+    .key span { display: block; margin-top: 8px; color: var(--text-2); font-size: 15px; line-height: 1.45; }
+    .note { margin-top: 22px; border-left: 3px solid var(--amber); padding: 4px 0 4px 18px; color: var(--text-2); max-width: 780px; }
+
+    /* Kartlar */
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cd { border-radius: 22px; background: var(--surface); border: 1px solid var(--border); padding: 26px 24px; }
+    .cd .gi { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 16px; background: rgba(242,165,65,.14); color: var(--amber); }
+    .cd .gi svg { width: 24px; height: 24px; }
+    .cd h3 { margin: 0 0 8px; font: 800 22px/1.15 var(--display); letter-spacing: -0.02em; }
+    .cd h3 .chip { font: 600 12px/1 var(--body); vertical-align: 4px; margin-left: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(91,196,140,.14); color: var(--green); letter-spacing: 0; }
+    .cd p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+    .cd .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--text); font-size: 14px; }
+
+    /* Zaman çizgisi: her bağlantıda yeni anahtar */
+    .fs { border-radius: 30px; background: var(--surface); border: 1px solid var(--border); padding: 40px 44px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
+    .fs .prose { font-size: 17.5px; }
+    .sess { display: grid; gap: 10px; }
+    .ses { display: grid; grid-template-columns: 112px 1fr auto; gap: 14px; align-items: center; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--border-2); padding: 12px 16px; font-size: 14.5px; }
+    .ses em { font-style: normal; color: var(--muted); }
+    .ses code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ses .gone { color: var(--faint); font-size: 12.5px; font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+    .ses.now { border-color: var(--green); }
+    .ses.now .gone { color: var(--green); }
+
+    /* Sunucu ne görür */
+    .sees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .see { border-radius: 22px; padding: 26px 26px 22px; border: 1px solid var(--border); background: var(--surface); }
+    .see h3 { margin: 0 0 16px; display: flex; align-items: center; gap: 12px; font: 800 22px/1.15 var(--display); }
+    .see h3 i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; }
+    .see.no h3 i { background: rgba(91,196,140,.16); color: var(--green); }
+    .see.yes h3 i { background: var(--surface-2); color: var(--muted); }
+    .see ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .see li { color: var(--text-2); padding-left: 18px; position: relative; font-size: 16px; }
+    .see li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .see.yes li::before { background: var(--faint); }
+
+    /* Üçlü imza */
+    .seals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) ; gap: 18px; position: relative; }
+    .seal { border-radius: 22px; background: var(--surface); border: 1px solid var(--border); padding: 26px 24px; text-align: center; }
+    .seal .st { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center; border: 2px solid var(--green); color: var(--green); }
+    .seal b { display: block; font: 800 22px/1.15 var(--display); }
+    .seal small { display: block; margin: 4px 0 10px; color: var(--amber); font-weight: 600; font-size: 13px; }
+    .seal p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .gate { margin-top: 18px; border-radius: 18px; background: rgba(91,196,140,.08); border: 1px solid rgba(91,196,140,.28); padding: 18px 22px; display: flex; gap: 14px; align-items: center; color: var(--text-2); }
+    .gate b { color: var(--text); }
+    .gate svg { flex: none; width: 26px; height: 26px; color: var(--green); }
+
+    /* Teknik tablo */
+    .tbl-wrap { border-radius: 22px; border: 1px solid var(--border); overflow-x: auto; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 720px; }
+    th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; background: var(--bg-2); }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { color: var(--text-2); }
+    td.alg { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px; color: var(--text); }
+    td.std { color: var(--muted); }
+    .q { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+    .q.y { color: var(--green); }
+    .q.n { color: var(--muted); }
+    .q.n small { display: block; font-weight: 400; white-space: normal; }
+    .after { margin-top: 16px; color: var(--muted); font-size: 15.5px; max-width: 780px; }
+
+    /* SSS */
+    .faq { max-width: 860px; }
+    details { border-top: 1px solid var(--line); padding: 20px 0; }
+    details:last-of-type { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; font-weight: 600; font-size: 19px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; color: var(--amber); font-size: 22px; line-height: 1; }
+    details[open] summary::after { content: '–'; }
+    details p { margin: 12px 0 0; color: var(--muted); font-size: 16.5px; }
+
+    /* Kapanış */
+    .disc { margin-top: 88px; border-radius: 30px; background: var(--surface); border: 1px solid var(--border); padding: 48px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 40px; align-items: center; }
+    .disc h2 { margin: 0 0 14px; font-size: clamp(32px, 3.8vw, 48px); line-height: 1.02; }
+    .disc p { margin: 0 0 12px; color: var(--text-2); }
+    .disc .acts { display: grid; gap: 12px; }
+    .disc .btn { justify-content: center; }
+    .stamp { margin-top: 28px; color: var(--faint); font-size: 14px; }
+
+    @media (max-width: 960px) {
+      .trio, .cards, .seals, .sees, .cards.two { grid-template-columns: minmax(0, 1fr); }
+      .layers, .fs, .disc { grid-template-columns: minmax(0, 1fr); padding: 28px 22px; }
+      .merge svg { transform: rotate(90deg); }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 56px 0 24px; }
+      .ses { grid-template-columns: 1fr auto; }
+      .ses code { grid-column: 1 / -1; grid-row: 2; }
+      .nav-links, .sec-crumb { display: none; }
+      table { min-width: 0; }
+      thead { display: none; }
+      tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+      tr:last-child { border-bottom: 0; }
+      td { border: 0; padding: 0; }
+      td:first-child { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+      td.std { grid-column: 1 / -1; grid-row: 3; font-size: 13px; }
+      td.alg { grid-column: 1; grid-row: 2; }
+      td:last-child { grid-column: 2; grid-row: 2; text-align: right; }
+      .disc .btn { height: auto; min-height: 54px; padding: 10px 20px; flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-head">
+    <nav class="wrap nav" aria-label="Site">
+      <a class="crumb-home" href="/en/"><span class="oa-mark" aria-hidden="true"><svg viewBox="2 0 100 100" width="100%" height="100%"><path d="M26 86 L52 14 L78 86" fill="none" style="stroke:var(--amber)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="58" r="28" fill="none" stroke="currentColor" stroke-width="10"/></svg></span>OA Labs</a>
+      <span class="crumb" aria-hidden="true">/</span>
+      <a class="crumb-app" href="/en/kopru/" style="color:var(--text);text-decoration:none"><img src="/kopru/img/icon.png" alt="" width="30" height="30">Pusula Köprü</a>
+      <span class="crumb sec-crumb" aria-hidden="true">/</span>
+      <span class="sec-crumb" style="font-size:15px;color:var(--text-2)">Security</span>
+      <div class="nav-links" style="justify-content: flex-end">
+        <a href="#katmanlar">Layers</a>
+        <a href="#guncellemeler">Updates</a>
+        <a href="#teknik">Technical</a>
+        <a href="#sss">FAQ</a>
+      </div>
+      <a class="lang-sw" data-lang-switch href="/kopru/guvenlik/">TR</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="h1">
+      <div class="wrap">
+        <p class="kick"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></span>Pusula Köprü · Security</p>
+        <h1 id="h1" class="dsp">Ready for the quantum era.</h1>
+        <p class="tag dsp">Files, clipboard and commands between your paired devices are protected by three independent kinds of math. Even if one turns out weak someday, the others keep protecting you.</p>
+
+        <div class="trio">
+          <div class="tri"><span class="n">01</span><h3>A triple-layer key</h3><p>Classic elliptic curves work together with two quantum-resistant NIST choices. An attacker would have to break all three.</p></div>
+          <div class="tri"><span class="n">02</span><h3>A new key every connection</h3><p>Traffic recorded today stays unreadable, even if one of your devices is compromised years later.</p></div>
+          <div class="tri"><span class="n">03</span><h3>Our server carries it blind</h3><p>Everything sent over the internet is end-to-end encrypted. OA Labs can see neither the content nor who sent what to whom.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="neden-h" style="padding-top:72px">
+      <div class="sec-head">
+        <p class="ey">Why now?</p>
+        <h2 id="neden-h" class="dsp">Recorded today,<br>never decrypted tomorrow.</h2>
+      </div>
+      <div class="prose">
+        <p>Most of today's encryption could be broken by a sufficiently powerful quantum computer. No such computer exists yet, but an attacker can record encrypted traffic today and wait to decrypt it years later. This is called <b>"harvest now, decrypt later"</b>.</p>
+        <p>That's why the US National Institute of Standards and Technology (NIST) published its first quantum-resistant encryption standards in 2024. Signal, Apple iMessage and Chrome have started moving to them. Pusula Köprü follows the same path, so a document you send from your phone to your computer today stays private tomorrow too.</p>
+      </div>
+    </section>
+
+    <section class="wrap sec" id="katmanlar" aria-labelledby="kat-h">
+      <div class="sec-head">
+        <p class="ey">Key exchange</p>
+        <h2 id="kat-h" class="dsp">Three kinds of math,<br>one key.</h2>
+        <p>The shared key of two devices is set up with three independent methods together. Their results are combined into a single key; finding it requires breaking all three.</p>
+      </div>
+      <div class="layers">
+        <div class="lay">
+          <div class="lay-row"><span class="badge">EC</span><div><b>X25519 <small>elliptic curve</small></b><span>Today's most scrutinized key exchange. Signal, WhatsApp and most HTTPS connections use it.</span></div></div>
+          <div class="lay-row"><span class="badge">ML</span><div><b>ML-KEM-1024 <small>lattice · NIST FIPS 203</small></b><span>NIST's quantum-resistant standard. We use the highest of its three security levels.</span></div></div>
+          <div class="lay-row"><span class="badge">HQC</span><div><b>HQC <small>error-correcting codes</small></b><span>The method NIST chose as a backup to ML-KEM. If a weakness is ever found in lattice methods, it still stands.</span></div></div>
+        </div>
+        <div class="merge" aria-hidden="true">
+          <svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c14 0 18 17 30 17M4 27h30M4 44c14 0 18-17 30-17M34 27h14M42 21l6 6-6 6"/></svg>
+          combined<br>with HKDF
+        </div>
+        <div class="key">
+          <span class="ki"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14.5 8.5l2 2"/></svg></span>
+          <b>One session key</b>
+          <span>Even if one is broken, the other two protect it.</span>
+        </div>
+      </div>
+      <p class="note"><b style="color:var(--text)">Why three?</b> In the history of cryptography, trusted methods have sometimes turned out weak. In 2026 HAWK, one of NIST's post-quantum signature candidates, was found weak after two years of expert review and withdrawn. Instead of betting on one method, we stack methods built on different math.</p>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="fs-h">
+      <div class="fs">
+        <div>
+          <div class="sec-head" style="margin-bottom:18px">
+            <p class="ey">Forward secrecy</p>
+            <h2 id="fs-h" class="dsp">A new key every connection.</h2>
+          </div>
+          <div class="prose">
+            <p>The long-term key set up at pairing is never used to encrypt your data directly. For every connection (and at least once an hour) the devices create new, temporary keys with all three methods. These keys live only in memory and are deleted when done.</p>
+            <p>Even if your phone is stolen or your computer is compromised one day, previously recorded traffic can't be decrypted.</p>
+          </div>
+        </div>
+        <div class="sess" aria-label="Example: each connection has its own key">
+          <div class="ses"><em>Monday 09:12</em><code>a3f1 9c0e … 77d2</code><span class="gone">Silindi</span></div>
+          <div class="ses"><em>Monday 18:40</em><code>5be0 14a9 … c03f</code><span class="gone">Silindi</span></div>
+          <div class="ses"><em>Tuesday 11:05</em><code>e81c 2d77 … 0b9a</code><span class="gone">Silindi</span></div>
+          <div class="ses now"><em>Now</em><code>91d4 f6e2 … 3a18</code><span class="gone">● In use</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="veri-h">
+      <div class="sec-head">
+        <p class="ey">The data itself</p>
+        <h2 id="veri-h" class="dsp">Every piece sealed.</h2>
+        <p>Once the key is set up, files, texts, clipboard and commands are encrypted with ChaCha20-Poly1305. This method, also used by Signal and WhatsApp, works with a 256-bit key; a quantum computer could at most halve that security, and what remains is out of reach for the foreseeable future.</p>
+      </div>
+      <div class="cards">
+        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>256-bit encryption</h3><p><span class="mono">ChaCha20-Poly1305</span> both hides the data and proves it wasn't changed.</p></div>
+        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>256 KB pieces</h3><p>If a piece is altered on the way, reordered, or a foreign piece is inserted, the receiver notices and rejects the file.</p></div>
+        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><h3>Replay protection</h3><p>Every message carries a timestamp and a one-time number. A recorded "lock the computer" command sent again does nothing.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="es-h">
+      <div class="sec-head">
+        <p class="ey">Pairing</p>
+        <h2 id="es-h" class="dsp">Who are you<br>really talking to?</h2>
+        <p>However strong the encryption, it's useless if someone steps in and pretends to be your computer. That's why the two devices verify each other at pairing.</p>
+      </div>
+      <div class="cards">
+        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v3"/></svg></div><h3>With QR <span class="chip">Recommended</span></h3><p>The QR code carries a random one-time secret. The phone reads it with the camera; the secret never crosses the network, so an intruder can't pair.</p></div>
+        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/></svg></div><h3>With a 6-digit code</h3><p>When the camera can't be used. The code is replaced after three wrong tries, so the chance of guessing stays below one in a million.</p></div>
+        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div><h3>Send with a code</h3><p>One-off sends with a short code like <span class="mono">7-ayva-kalem</span> use SPAKE2. The code never goes to the server; one wrong try closes it.</p></div>
+      </div>
+      <p class="after">Pairing keys are kept in the device's own secure vault: Windows Credential Manager, Android Keystore. Devices paired before 1.0 don't need to be paired again: the first time they connect, the pairing is strengthened automatically with a secret derived from the triple-layer session.</p>
+    </section>
+
+    <section class="wrap sec" aria-labelledby="sv-h">
+      <div class="sec-head">
+        <p class="ey">Server</p>
+        <h2 id="sv-h" class="dsp">What our server<br>can and can't see.</h2>
+        <p>On the same Wi-Fi, data goes directly between your devices and never touches a server. On different networks, the OA Labs server is just a mail carrier.</p>
+      </div>
+      <div class="sees">
+        <div class="see no"><h3><i>✕</i>The server can't see</h3><ul>
+          <li>The content of files, texts and commands</li>
+          <li>File names</li>
+          <li>Whose mailbox is whose (the box name is derived from the pairing key)</li>
+          <li>Encryption keys</li>
+        </ul></div>
+        <div class="see yes"><h3><i>◐</i>The server sees</h3><ul>
+          <li>That an encrypted package arrived, and its size</li>
+          <li>When it arrived</li>
+          <li>The connecting device's IP address</li>
+        </ul></div>
+      </div>
+      <p class="after">Files sent over the internet are deleted once the receiver downloads them; anything not downloaded is deleted automatically within 24 hours.</p>
+    </section>
+
+    <section class="wrap sec" id="guncellemeler" aria-labelledby="gn-h">
+      <div class="sec-head">
+        <p class="ey">Updates</p>
+        <h2 id="gn-h" class="dsp">No install without three signatures.</h2>
+        <p>On Windows, Köprü updates itself. Someone who took over the place updates are published could try to push a fake version to everyone. To prevent that, every release is signed with three separate signatures.</p>
+      </div>
+      <div class="seals">
+        <div class="seal"><span class="st"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><b>Ed25519</b><small>RFC 8032</small><p>Classic elliptic-curve signature.</p></div>
+        <div class="seal"><span class="st"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><b>ML-DSA-65</b><small>NIST FIPS 204</small><p>Lattice-based, quantum-resistant signature standard.</p></div>
+        <div class="seal"><span class="st"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><b>SLH-DSA</b><small>NIST FIPS 205 · SHAKE-256s</small><p>Relies only on hash functions. The most conservative method, with the fewest mathematical assumptions.</p></div>
+      </div>
+      <div class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg><span><b>No update installs unless all three verify.</b> The app also checks the downloaded file's size and SHA-512 hash against the signed list; if even one byte differs, the file is deleted. On Android, the system checks that the new APK is signed with the same key as the installed version; the signed list is published with every release.</span></div>
+    </section>
+
+    <section class="wrap sec" id="teknik" aria-labelledby="tk-h">
+      <div class="sec-head">
+        <p class="ey">For the curious</p>
+        <h2 id="tk-h" class="dsp">Technical details.</h2>
+        <p>Which algorithm is used where. Our code is open; every row here can be checked in the source.</p>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Where</th><th>Algorithm</th><th>Standard</th><th>Quantum-resistant</th></tr></thead>
+          <tbody>
+            <tr><td>Key exchange · classic layer</td><td class="alg">X25519</td><td class="std">RFC 7748</td><td><span class="q n">No<small>together with the other two layers</small></span></td></tr>
+            <tr><td>Key exchange · lattice layer</td><td class="alg">ML-KEM-1024</td><td class="std">NIST FIPS 203</td><td><span class="q y">● Yes</span></td></tr>
+            <tr><td>Key exchange · code layer</td><td class="alg">HQC-5</td><td class="std">Selected by NIST (draft standard)</td><td><span class="q y">● Yes</span></td></tr>
+            <tr><td>Combining the keys</td><td class="alg">HKDF-SHA-256</td><td class="std">RFC 5869</td><td><span class="q y">● Yes</span></td></tr>
+            <tr><td>Links and files waiting on the server while the other device is off</td><td class="alg">ChaCha20-Poly1305</td><td class="std">key from the secret derived in the first triple-layer session</td><td><span class="q y">● Yes<small style="display:block;font-weight:400;color:var(--muted);white-space:normal">not renewed per connection</small></span></td></tr>
+            <tr><td>Data encryption</td><td class="alg">ChaCha20-Poly1305</td><td class="std">RFC 8439</td><td><span class="q y">● Yes</span></td></tr>
+            <tr><td>Pairing verification</td><td class="alg">HMAC-SHA-256</td><td class="std">RFC 2104</td><td><span class="q y">● Yes</span></td></tr>
+            <tr><td>Send with a code (without pairing)</td><td class="alg">SPAKE2 (P-256)</td><td class="std">RFC 9382</td><td><span class="q n">No<small>one-time code, valid 10 minutes</small></span></td></tr>
+            <tr><td>Offline send (phone to phone)</td><td class="alg">Google Nearby Connections</td><td class="std">confirmed with a 4-digit code</td><td><span class="q n">No<small>Google's encryption</small></span></td></tr>
+            <tr><td>Update signature</td><td class="alg">Ed25519 + ML-DSA-65 + SLH-DSA-SHAKE-256s</td><td class="std">RFC 8032 · FIPS 204 · FIPS 205</td><td><span class="q y">● Yes</span></td></tr>
+            <tr><td>Key storage</td><td class="alg">Windows Credential Manager · Android Keystore</td><td class="std">—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="after">Library: <a href="https://github.com/open-quantum-safe/liboqs">liboqs</a> 0.16.0 from the Open Quantum Safe project. We don't invent our own cryptography; we combine standards carefully.</p>
+    </section>
+
+    <section class="wrap sec faq" id="sss" aria-labelledby="sss-h">
+      <div class="sec-head"><p class="ey">FAQ</p><h2 id="sss-h" class="dsp">Honest answers.</h2></div>
+      <details open><summary>So Köprü is unbreakable?</summary><p>No one can honestly say that about any software. What we can say: your data is protected by standards built on three independent kinds of math, none of which can be broken by any known method, quantum computers included.</p></details>
+      <details><summary>What if my device is compromised?</summary><p>Encryption protects data in transit. If someone gets your phone or computer while it's unlocked, they see what you see. Protect your devices with a screen lock; if you lose one, remove the pairing from the other.</p></details>
+      <details><summary>Are code sends and offline sends the same?</summary><p>No, those two are one-off sends between unpaired devices. Code sends are encrypted with a key set up by SPAKE2; offline (phone-to-phone) sends use Google's Nearby Connections encryption plus a 4-digit code shown on both screens. The three quantum-resistant layers cover everything between your paired devices, on the same Wi-Fi or over the internet.</p></details>
+      <details><summary>My other device has an older version. What happens?</summary><p>Both devices need 1.0 or newer. No connection is made with an older version; the device card shows an "update" notice. That way no one can push your connection down to the old, weaker path.</p></details>
+      <details><summary>QR or 6-digit code?</summary><p>QR when you can. The code is safe too, but the QR secret is much longer and never crosses the network.</p></details>
+      <details><summary>Can quantum computers break this today?</summary><p>No. Today's quantum computers can't even break X25519. We act now because data recorded today could be attacked tomorrow.</p></details>
+      <details><summary>Can AI break these?</summary><p>In 2026 an AI model improved known attacks on the candidate HAWK signature and on reduced-round AES. The standards in use (ML-KEM, ML-DSA, full AES, ChaCha20) were not affected. That is exactly why we don't rely on a single method.</p></details>
+    </section>
+
+    <section class="wrap" aria-labelledby="ak-h" style="padding:0">
+      <div class="disc">
+        <div>
+          <h2 id="ak-h" class="dsp">Open source.<br>Check it, tell us.</h2>
+          <p>You can check everything on this page in the source code yourself, or have an expert do it.</p>
+          <p>If you find a security issue, please report it to us privately first at destek@oalabs.dev. We reply within 72 hours, keep the details private until a fix is released and, if you like, add your name to our thanks list.</p>
+        </div>
+        <div class="acts">
+          <a class="btn primary big" href="https://github.com/oguzhanaydiin1/pusula-kopru">View the source</a>
+          <a class="btn big" href="mailto:destek@oalabs.dev?subject=K%C3%B6pr%C3%BC%20security%20report">destek@oalabs.dev</a>
+          <a class="btn big" href="/.well-known/security.txt">security.txt</a>
+        </div>
+      </div>
+      <p class="stamp">Last updated 4 December 2026, for Pusula Köprü 1.0.</p>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot">
+      <span>© 2026 <a href="/en/">OA Labs</a> · Oğuzhan Aydın</span>
+      <div class="foot-links">
+        <a href="mailto:destek@oalabs.dev">destek@oalabs.dev</a>
+        <a class="quiet" href="/en/kopru/">Pusula Köprü</a>
+        <a class="quiet" href="/gizlilik/">Privacy policy</a>
+        <a class="quiet" href="/kosullar/">Terms of use</a>
+        <a class="quiet" href="/iletisim/">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/i18n-site.js"></script>
+</body>
+</html>

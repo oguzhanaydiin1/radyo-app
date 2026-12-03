@@ -1,0 +1,6 @@
+# OA Labs güvenlik bildirimi / security contact
+Contact: mailto:destek@oalabs.dev
+Expires: 2027-12-04T00:00:00.000Z
+Preferred-Languages: tr, en
+Canonical: https://oalabs.dev/.well-known/security.txt
+Policy: https://oalabs.dev/kopru/guvenlik/#ak-h

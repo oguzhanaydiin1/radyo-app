@@ -1,0 +1,3 @@
+# GitHub Pages (Jekyll): nokta ile başlayan klasörler varsayılan olarak yayınlanmaz.
+# security.txt (/.well-known/security.txt) yayınlansın diye:
+include: [".well-known"]
