@@ -165,7 +165,7 @@
       .val .big { font-size: 68px; }
     }
     /* Kuantum çağına hazır (güvenlik özeti) */
-    .qs { padding-top: 96px; }
+    .qs { padding-top: 64px; }
     .qs-box { position: relative; overflow: hidden; border-radius: 32px; background: var(--surface); border: 1px solid var(--border); padding: 56px 48px 48px; }
     .qs-box::before { content: ''; position: absolute; left: 50%; top: -260px; width: min(820px, 100vw); height: 620px; transform: translateX(-50%); background: radial-gradient(circle, rgba(91,196,140,.14), transparent 62%); pointer-events: none; }
     .qs-head { position: relative; text-align: center; max-width: 780px; margin: 0 auto 40px; }
@@ -226,9 +226,9 @@
       <span class="crumb" aria-hidden="true">/</span>
       <span class="crumb-app"><img src="img/icon.png" alt="" width="30" height="30">Pusula Köprü</span>
       <div class="nav-links" style="justify-content: flex-end">
+        <a href="#kuantum">Güvenlik</a>
         <a href="#nasil">Nasıl çalışır</a>
         <a href="#ozellikler">Özellikler</a>
-        <a href="#kuantum">Güvenlik</a>
         <a href="#kurulum">Kurulum</a>
         <a href="#sss">Sorular</a>
       </div>
@@ -298,18 +298,6 @@
       </div>
     </section>
 
-    <section class="wrap how" id="nasil" aria-labelledby="nasil-h">
-      <div class="how-card">
-        <h2 id="nasil-h" class="dsp">Bir QR kod.<br>Sonra hep bağlı.</h2>
-        <p class="sub">Kablo ve hesap yok. İki cihazı bir kez eşleştirirsin; sonra aynı Wi-Fi'deyken doğrudan, uzaktayken internet üzerinden (yine şifreli) hep bağlı kalırlar.</p>
-        <ol class="steps">
-          <li><b>İkisine de kur</b><span>Bilgisayara Windows sürümünü, telefona Android sürümünü kur.</span></li>
-          <li><b>QR kodu okut</b><span>Bilgisayarda "QR kodu göster"e bas, telefonla okut. Kamera yoksa 6 haneli kodu gir.</span></li>
-          <li><b>Gönder</b><span>Bilgisayarda sürükle-bırak, telefonda paylaş menüsünden "Pusula Köprü". Hepsi bu.</span></li>
-        </ol>
-      </div>
-    </section>
-
     <section class="wrap qs" id="kuantum" aria-labelledby="qs-h">
       <div class="qs-box">
         <div class="qs-head">
@@ -335,6 +323,18 @@
           <a class="btn primary" href="guvenlik/">Nasıl çalıştığını gör</a>
           <a class="btn" href="https://github.com/oguzhanaydiin1/pusula-kopru">Kaynak kod</a>
         </div>
+      </div>
+    </section>
+
+    <section class="wrap how" id="nasil" aria-labelledby="nasil-h">
+      <div class="how-card">
+        <h2 id="nasil-h" class="dsp">Bir QR kod.<br>Sonra hep bağlı.</h2>
+        <p class="sub">Kablo ve hesap yok. İki cihazı bir kez eşleştirirsin; sonra aynı Wi-Fi'deyken doğrudan, uzaktayken internet üzerinden (yine şifreli) hep bağlı kalırlar.</p>
+        <ol class="steps">
+          <li><b>İkisine de kur</b><span>Bilgisayara Windows sürümünü, telefona Android sürümünü kur.</span></li>
+          <li><b>QR kodu okut</b><span>Bilgisayarda "QR kodu göster"e bas, telefonla okut. Kamera yoksa 6 haneli kodu gir.</span></li>
+          <li><b>Gönder</b><span>Bilgisayarda sürükle-bırak, telefonda paylaş menüsünden "Pusula Köprü". Hepsi bu.</span></li>
+        </ol>
       </div>
     </section>
 
@@ -472,7 +472,6 @@
         </article>
       </div>
     </section>
-
 
     <section class="wrap" aria-label="Pusula Köprü'nün sözleri" style="padding-top: 80px">
       <div class="vals">

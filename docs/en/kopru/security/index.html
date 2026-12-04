@@ -33,6 +33,36 @@
     .hero h1 { margin: 0; font-size: clamp(56px, 9vw, 132px); line-height: .92; }
     .hero .tag { margin: 26px auto 0; max-width: 22em; font-size: clamp(21px, 2.6vw, 32px); line-height: 1.2; color: var(--text-2); letter-spacing: -0.02em; }
 
+  /* Açılış: halkalar */
+  .qa { padding: 48px 0 24px; }
+  .a-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .a-eyebrow { color: var(--green); font-weight: 600; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 16px; }
+  .qa h1 { margin: 0; font-size: clamp(48px, 6.2vw, 92px); line-height: .92; }
+  .qa h1 em { font-style: normal; color: var(--amber); }
+  .qa p.lead { margin: 22px 0 0; color: var(--text-2); font-size: 19px; max-width: 30em; }
+  .a-legend { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
+  .a-legend li { display: grid; grid-template-columns: 14px 1fr; gap: 14px; align-items: baseline; color: var(--text-2); font-size: 16px; }
+  .a-legend li i { width: 12px; height: 12px; border-radius: 50%; transform: translateY(1px); }
+  .a-legend b { color: var(--text); font-family: var(--display); font-size: 17px; }
+  .a-legend small { color: var(--muted); }
+  .a-cta { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .rings { position: relative; aspect-ratio: 1; max-width: 520px; width: 100%; justify-self: center; }
+  .rings svg { width: 100%; height: 100%; overflow: visible; }
+  .ring { fill: none; stroke-width: 2; transform-origin: 260px 260px; }
+  .ring.r1 { stroke: var(--blue); stroke-dasharray: 3 9; animation: spin 60s linear infinite; }
+  .ring.r2 { stroke: var(--green); stroke-dasharray: 14 8; animation: spin 90s linear infinite reverse; }
+  .ring.r3 { stroke: var(--amber); stroke-dasharray: 40 10; animation: spin 120s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ring { animation: none !important; } }
+  .tagr { font: 700 13px var(--body); letter-spacing: .06em; }
+
+  .qa { text-align: left; padding: 72px 0 0; }
+  .qa .a-grid { margin-bottom: 8px; }
+  @media (max-width: 900px) {
+    .qa .a-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .qa .rings { max-width: 340px; }
+  }
+
     .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 64px; text-align: left; }
     .tri { border-radius: 22px; background: var(--surface); border: 1px solid var(--border); padding: 26px 24px; }
     .tri .n { font: 800 15px/1 var(--display); color: var(--green); letter-spacing: .02em; }
@@ -189,11 +219,34 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="h1">
+    <section class="hero qa" aria-labelledby="h1">
       <div class="wrap">
-        <p class="kick"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></span>Pusula Köprü · Security</p>
-        <h1 id="h1" class="dsp">Ready for the quantum era.</h1>
-        <p class="tag dsp">Files, clipboard and commands between your paired devices are protected by three independent kinds of math. Even if one turns out weak someday, the others keep protecting you.</p>
+        <div class="a-grid">
+          <div>
+            <p class="a-eyebrow">Pusula Köprü 1.0 · Security</p>
+            <h1 id="h1" class="dsp">Ready for the <em>quantum era.</em></h1>
+            <p class="lead">Files, clipboard and commands between your paired devices are wrapped in three independent kinds of math. Even if one turns out weak someday, the other two keep protecting you.</p>
+            <ul class="a-legend">
+              <li><i style="background:var(--amber)"></i><div><b>X25519</b> <small>· today’s most scrutinized elliptic curve</small></div></li>
+              <li><i style="background:var(--green)"></i><div><b>ML-KEM-1024</b> <small>· NIST’s quantum-resistant standard</small></div></li>
+              <li><i style="background:var(--blue)"></i><div><b>HQC</b> <small>· completely different math, a backup shield</small></div></li>
+            </ul>
+          </div>
+          <div class="rings" aria-hidden="true">
+            <svg viewBox="0 0 520 520">
+        <defs><radialGradient id="glow"><stop offset="0" stop-color="rgba(242,165,65,.28)"/><stop offset="1" stop-color="rgba(242,165,65,0)"/></radialGradient></defs>
+        <circle cx="260" cy="260" r="250" fill="url(#glow)"/>
+        <circle class="ring r1" cx="260" cy="260" r="236"/>
+        <circle class="ring r2" cx="260" cy="260" r="180"/>
+        <circle class="ring r3" cx="260" cy="260" r="124"/>
+        <rect x="228.0" y="10" width="64" height="24" rx="12" fill="#11131C" stroke="var(--blue)" stroke-opacity=".5"/><text class="tagr" x="260" y="27" text-anchor="middle" fill="var(--blue)">HQC</text>
+        <rect x="198.0" y="66" width="124" height="24" rx="12" fill="#11131C" stroke="var(--green)" stroke-opacity=".5"/><text class="tagr" x="260" y="83" text-anchor="middle" fill="var(--green)">ML-KEM-1024</text>
+        <rect x="218.0" y="122" width="84" height="24" rx="12" fill="#11131C" stroke="var(--amber)" stroke-opacity=".5"/><text class="tagr" x="260" y="139" text-anchor="middle" fill="var(--amber)">X25519</text>
+        <rect x="212" y="214" width="96" height="96" rx="26" fill="var(--amber)"/>
+        <g transform="translate(236 238)" fill="none" stroke="var(--amber-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h20l12 12v30a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z"/><path d="M30 2v12h12"/></g>
+      </svg>
+          </div>
+        </div>
 
         <div class="trio">
           <div class="tri"><span class="n">01</span><h3>A triple-layer key</h3><p>Classic elliptic curves work together with two quantum-resistant NIST choices. An attacker would have to break all three.</p></div>
