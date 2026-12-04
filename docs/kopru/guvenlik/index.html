@@ -198,6 +198,10 @@
       td:last-child { grid-column: 2; grid-row: 2; text-align: right; }
       .disc .btn { height: auto; min-height: 54px; padding: 10px 20px; flex-wrap: wrap; }
     }
+
+    .vid { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: #0B0D14; box-shadow: 0 40px 100px -40px rgba(0,0,0,.8); aspect-ratio: 16 / 9; }
+    .vid video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .vid-cap { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; text-align: center; }
   </style>
 </head>
 <body>
@@ -253,6 +257,17 @@
           <div class="tri"><span class="n">02</span><h3>Her bağlantıda yeni anahtar</h3><p>Bugün kaydedilen trafik, cihazlarından biri yıllar sonra ele geçirilse bile çözülemez.</p></div>
           <div class="tri"><span class="n">03</span><h3>Sunucumuz körü körüne taşır</h3><p>İnternet üzerinden giden her şey uçtan uca şifreli. OA Labs ne içeriği görebilir ne de kimin kime ne gönderdiğini.</p></div>
         </div>
+      </div>
+    </section>
+
+    <section class="wrap sec" id="video" aria-labelledby="video-h" style="padding-top:72px">
+      <div class="sec-head">
+        <p class="ey">1 dakikada</p>
+        <h2 id="video-h" class="dsp">Verilerim nasıl<br>şifreleniyor?</h2>
+      </div>
+      <div style="max-width:1100px">
+          <div class="vid"><video controls playsinline preload="none" poster="../video/sifreleme-kapak.jpg" aria-label="Verilerim nasıl şifreleniyor? (animasyon)"><source src="../video/sifreleme.mp4" type="video/mp4"></video></div>
+          <p class="vid-cap">Verilerim nasıl şifreleniyor? · 1 dakikalık animasyon, ses yok</p>
       </div>
     </section>
 

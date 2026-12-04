@@ -199,6 +199,10 @@
       .qs-layers, .qs-trio { grid-template-columns: minmax(0, 1fr); }
       .qs-merge svg { transform: rotate(90deg); }
     }
+
+    .vid { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: #0B0D14; box-shadow: 0 40px 100px -40px rgba(0,0,0,.8); aspect-ratio: 16 / 9; }
+    .vid video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .vid-cap { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; text-align: center; }
   </style>
   <script type="application/ld+json">
 {
@@ -304,6 +308,10 @@
           <p class="qs-kick"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></i>Yeni · Pusula Köprü 1.0</p>
           <h2 id="qs-h" class="dsp">Kuantum çağına hazır.</h2>
           <p>Eşleşmiş cihazların arasındaki her şey birbirinden bağımsız üç ayrı matematikle korunur. Biri bir gün zayıf çıksa bile diğerleri korumaya devam eder.</p>
+        </div>
+        <div style="position:relative;max-width:1000px;margin:0 auto 40px">
+          <div class="vid"><video controls playsinline preload="none" poster="video/sifreleme-kapak.jpg" aria-label="Verilerim nasıl şifreleniyor? (animasyon)"><source src="video/sifreleme.mp4" type="video/mp4"></video></div>
+          <p class="vid-cap">Verilerim nasıl şifreleniyor? · 1 dakikalık animasyon, ses yok</p>
         </div>
         <div class="qs-layers">
           <div class="qs-lay">

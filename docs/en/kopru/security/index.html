@@ -198,6 +198,10 @@
       td:last-child { grid-column: 2; grid-row: 2; text-align: right; }
       .disc .btn { height: auto; min-height: 54px; padding: 10px 20px; flex-wrap: wrap; }
     }
+
+    .vid { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--border); background: #0B0D14; box-shadow: 0 40px 100px -40px rgba(0,0,0,.8); aspect-ratio: 16 / 9; }
+    .vid video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .vid-cap { margin: 12px 0 0; color: var(--muted); font-size: 14.5px; text-align: center; }
   </style>
 </head>
 <body>
@@ -253,6 +257,17 @@
           <div class="tri"><span class="n">02</span><h3>A new key every connection</h3><p>Traffic recorded today stays unreadable, even if one of your devices is compromised years later.</p></div>
           <div class="tri"><span class="n">03</span><h3>Our server carries it blind</h3><p>Everything sent over the internet is end-to-end encrypted. OA Labs can see neither the content nor who sent what to whom.</p></div>
         </div>
+      </div>
+    </section>
+
+    <section class="wrap sec" id="video" aria-labelledby="video-h" style="padding-top:72px">
+      <div class="sec-head">
+        <p class="ey">In one minute</p>
+        <h2 id="video-h" class="dsp">How is my data<br>encrypted?</h2>
+      </div>
+      <div style="max-width:1100px">
+          <div class="vid"><video controls playsinline preload="none" poster="/kopru/video/encryption-en-cover.jpg" aria-label="How is my data encrypted? (animation)"><source src="/kopru/video/encryption-en.mp4" type="video/mp4"></video></div>
+          <p class="vid-cap">How is my data encrypted? · 1-minute animation, no sound</p>
       </div>
     </section>
 
