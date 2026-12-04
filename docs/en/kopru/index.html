@@ -164,6 +164,41 @@
       .devices { padding-bottom: 0; }
       .val .big { font-size: 68px; }
     }
+    /* Kuantum çağına hazır (güvenlik özeti) */
+    .qs { padding-top: 96px; }
+    .qs-box { position: relative; overflow: hidden; border-radius: 32px; background: var(--surface); border: 1px solid var(--border); padding: 56px 48px 48px; }
+    .qs-box::before { content: ''; position: absolute; left: 50%; top: -260px; width: min(820px, 100vw); height: 620px; transform: translateX(-50%); background: radial-gradient(circle, rgba(91,196,140,.14), transparent 62%); pointer-events: none; }
+    .qs-head { position: relative; text-align: center; max-width: 780px; margin: 0 auto 40px; }
+    .qs-kick { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 7px 16px 7px 9px; border-radius: 999px; background: rgba(91,196,140,.10); border: 1px solid rgba(91,196,140,.28); color: var(--text-2); font-size: 15px; }
+    .qs-kick i { width: 26px; height: 26px; border-radius: 50%; background: rgba(91,196,140,.18); color: var(--green); display: grid; place-items: center; }
+    .qs-head h2 { margin: 0; font-size: clamp(44px, 6.4vw, 88px); line-height: .95; }
+    .qs-head p { margin: 20px auto 0; color: var(--text-2); font-size: clamp(18px, 1.9vw, 22px); max-width: 34em; }
+    .qs-layers { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, .75fr); gap: 26px; align-items: center; }
+    .qs-lay { display: grid; gap: 12px; }
+    .qs-row { display: flex; gap: 14px; align-items: flex-start; border-radius: 18px; background: var(--bg-2); border: 1px solid var(--border-2); padding: 16px 18px; }
+    .qs-row .b { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font: 800 14px/1 var(--display); }
+    .qs-row:nth-child(1) .b { background: rgba(110,168,254,.15); color: var(--blue); }
+    .qs-row:nth-child(2) .b { background: rgba(91,196,140,.15); color: var(--green); }
+    .qs-row:nth-child(3) .b { background: rgba(242,165,65,.15); color: var(--amber); }
+    .qs-row strong { display: block; font: 800 18px/1.2 var(--display); }
+    .qs-row strong small { font: 600 12.5px/1 var(--body); color: var(--muted); margin-left: 8px; }
+    .qs-row span { display: block; margin-top: 4px; color: var(--muted); font-size: 14.5px; line-height: 1.45; }
+    .qs-merge { color: var(--faint); display: grid; justify-items: center; gap: 8px; font-size: 13px; font-weight: 600; text-align: center; }
+    .qs-merge svg { width: 52px; height: 52px; }
+    .qs-key { border-radius: 22px; padding: 26px 22px; text-align: center; background: rgba(242,165,65,.10); border: 2px solid var(--amber); }
+    .qs-key i { width: 56px; height: 56px; border-radius: 17px; margin: 0 auto 14px; display: grid; place-items: center; background: var(--amber); color: var(--amber-ink); }
+    .qs-key strong { display: block; font: 800 23px/1.1 var(--display); }
+    .qs-key span { display: block; margin-top: 8px; color: var(--text-2); font-size: 15px; line-height: 1.45; }
+    .qs-trio { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+    .qs-t { border-radius: 20px; background: var(--bg-2); border: 1px solid var(--border-2); padding: 22px 22px; }
+    .qs-t h3 { margin: 0 0 6px; font: 800 20px/1.15 var(--display); }
+    .qs-t p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+    .qs-cta { position: relative; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+    @media (max-width: 960px) {
+      .qs-box { padding: 36px 20px 28px; }
+      .qs-layers, .qs-trio { grid-template-columns: minmax(0, 1fr); }
+      .qs-merge svg { transform: rotate(90deg); }
+    }
   </style>
   <script type="application/ld+json">
 {
@@ -193,6 +228,7 @@
       <div class="nav-links" style="justify-content: flex-end">
         <a href="#nasil">How it works</a>
         <a href="#ozellikler">Features</a>
+        <a href="#kuantum">Security</a>
         <a href="#kurulum">Setup</a>
         <a href="#sss">FAQ</a>
       </div>
@@ -212,7 +248,7 @@
           <a class="btn big" href="https://api.oalabs.dev/indir/kopru/android"><svg class="os" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Download for Android</a>
         </div>
         <p class="meta" data-meta>Windows 10 and 11 · Android 7 and later · Free</p>
-        <a class="lock" href="security/"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Quantum-resistant encryption:</b> three kinds of math, a new key every connection. See how it works →</span></a>
+        <a class="lock" href="#kuantum"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Quantum-resistant encryption:</b> three kinds of math, a new key every connection. See how it works →</span></a>
       </div>
 
       <div class="devices" aria-hidden="true">
@@ -271,6 +307,34 @@
           <li><b>Scan the QR code</b><span>Click "Show QR code" on the PC and scan it with the phone. No camera? Enter the 6-digit code.</span></li>
           <li><b>Send</b><span>Drag and drop on the PC, "Pusula Köprü" in the share menu on the phone. That's it.</span></li>
         </ol>
+      </div>
+    </section>
+
+    <section class="wrap qs" id="kuantum" aria-labelledby="qs-h">
+      <div class="qs-box">
+        <div class="qs-head">
+          <p class="qs-kick"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></i>New · Pusula Köprü 1.0</p>
+          <h2 id="qs-h" class="dsp">Ready for the quantum era.</h2>
+          <p>Everything between your paired devices is protected by three independent kinds of math. Even if one turns out weak someday, the others keep protecting you.</p>
+        </div>
+        <div class="qs-layers">
+          <div class="qs-lay">
+            <div class="qs-row"><span class="b">EC</span><div><strong>X25519 <small>elliptic curve</small></strong><span>The most scrutinized method, used by Signal, WhatsApp and HTTPS.</span></div></div>
+            <div class="qs-row"><span class="b">ML</span><div><strong>ML-KEM-1024 <small>lattice · NIST FIPS 203</small></strong><span>NIST’s quantum-resistant standard, at its highest level.</span></div></div>
+            <div class="qs-row"><span class="b">HQC</span><div><strong>HQC <small>error-correcting codes</small></strong><span>Completely different math from lattices: ML-KEM’s backup.</span></div></div>
+          </div>
+          <div class="qs-merge" aria-hidden="true"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c14 0 18 17 30 17M4 27h30M4 44c14 0 18-17 30-17M34 27h14M42 21l6 6-6 6"/></svg>combined<br>with HKDF</div>
+          <div class="qs-key"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14.5 8.5l2 2"/></svg></i><strong>One session key</strong><span>Breaking it means breaking all three.</span></div>
+        </div>
+        <div class="qs-trio">
+          <div class="qs-t"><h3>A new key every connection</h3><p>Traffic recorded today stays unreadable, even if a device is compromised years later.</p></div>
+          <div class="qs-t"><h3>Triple-signed updates</h3><p>No update installs unless Ed25519, ML-DSA-65 and SLH-DSA all verify.</p></div>
+          <div class="qs-t"><h3>Open source</h3><p>We don’t invent our own crypto; we combine NIST standards in open code.</p></div>
+        </div>
+        <div class="qs-cta">
+          <a class="btn primary" href="security/">See how it works</a>
+          <a class="btn" href="https://github.com/oguzhanaydiin1/pusula-kopru">Source code</a>
+        </div>
       </div>
     </section>
 
@@ -408,6 +472,7 @@
         </article>
       </div>
     </section>
+
 
     <section class="wrap" aria-label="Pusula Köprü's promises" style="padding-top: 80px">
       <div class="vals">
