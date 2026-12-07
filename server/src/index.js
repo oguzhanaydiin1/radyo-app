@@ -11,6 +11,7 @@
  *   GET  /v1/pusula/latest     Son sürüm numarası ve dosya boyutları
  *   GET  /indir/kopru/{windows|android|zip}, /v1/kopru/latest  Aynısı, Pusula Köprü için
  *   GET  /indir/{aydpos|aydadisyon}/windows  AydPos ve AydAdisyon kurulum dosyası (aydpos-indir deposunun son sürümünden)
+ *   GET  /v1/releases?repo=oguzhanaydiin1/x  GitHub sürüm listesi (önbellekli; Center için)
  *   GET  /indir/{terazi|center}/{windows|android|zip}, /v1/{terazi|center}/latest  Aynısı, Terazi ve OA Labs Center için
  *   GET  /v1/kopru/ws/:kutu    Pusula Köprü aktarımı (WebSocket): eşleşmiş iki cihaz farklı ağdayken
  *   PUT/GET/DELETE /v1/kopru/file/:kutu/:id   Aktarılan dosya (geçici, en fazla 100 MB, 24 saat)
@@ -181,6 +182,39 @@ async function appLatest(app, ctx) {
   const out = { version: String(j.tag_name || '').replace(/^v/, ''), date: j.published_at, files };
   ctx.waitUntil(cache.put(key, new Response(JSON.stringify(out), { headers: { 'Cache-Control': 'max-age=600' } })));
   return out;
+}
+
+// ---------- Sürüm listeleri (OA Labs Center) ----------
+// Center güncelleme denetimi ve Yenilikler için GitHub sürüm listesini buradan alır: GitHub girişsiz
+// isteklere IP başına saatte 60 sınır koyuyor ve Center her denetimde 6-7 depoya bakıyor. Liste
+// 10 dakika önbellekte; GitHub'a ulaşılamazsa 30 güne kadar son okunan liste döner.
+// env.GITHUB_TOKEN tanımlıysa (yalnız genel depoları okuyan bir anahtar yeter) sınır 5000'e çıkar.
+async function releaseList(repo, env, ctx) {
+  const cache = caches.default;
+  const fresh = new Request(`https://api.oalabs.dev/_cache/rel/${repo}`);
+  const stale = new Request(`https://api.oalabs.dev/_cache/rel-stale/${repo}`);
+  const hit = await cache.match(fresh);
+  if (hit) return hit.text();
+  const headers = { 'User-Agent': 'oalabs-api', Accept: 'application/vnd.github+json' };
+  if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=12`, { headers });
+    if (r.ok) {
+      const list = await r.json();
+      const out = JSON.stringify((Array.isArray(list) ? list : []).filter((x) => !x.draft).map((x) => ({
+        tag_name: x.tag_name, published_at: x.published_at, created_at: x.created_at, body: x.body || '',
+        prerelease: !!x.prerelease, draft: false, html_url: x.html_url,
+        assets: (x.assets || []).map((a) => ({ name: a.name, size: a.size, browser_download_url: a.browser_download_url })),
+      })));
+      ctx.waitUntil(Promise.all([
+        cache.put(fresh, new Response(out, { headers: { 'Cache-Control': 'max-age=600' } })),
+        cache.put(stale, new Response(out, { headers: { 'Cache-Control': 'max-age=2592000' } })),
+      ]).catch(() => {}));
+      return out;
+    }
+  } catch {}
+  const old = await cache.match(stale);
+  return old ? old.text() : null;
 }
 
 async function appDownload(app, kind, ctx) {
@@ -441,6 +475,13 @@ export default {
       if (dl && (req.method === 'GET' || req.method === 'HEAD')) {
         if (req.method === 'GET') ctx.waitUntil(countDownload(req, env, dl[1], dl[2]).catch(() => {}));
         return await appDownload(dl[1], dl[2], ctx);
+      }
+      if (url.pathname === '/v1/releases' && req.method === 'GET') {
+        const repo = url.searchParams.get('repo') || '';
+        if (!/^oguzhanaydiin1\/[A-Za-z0-9_.-]{1,80}$/.test(repo)) return json({ ok: false, error: 'repo' }, 400, h);
+        const body = await releaseList(repo, env, ctx);
+        if (body == null) return json({ ok: false, error: 'github' }, 502, h);
+        return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...h } });
       }
       const lt = url.pathname.match(/^\/v1\/(pusula|kopru|terazi|center|aydpos|aydadisyon)\/latest$/);
       if (lt && req.method === 'GET') {
