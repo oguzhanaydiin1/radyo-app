@@ -4,22 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Güvenlik — Pusula Köprü</title>
-  <meta name="description" content="Pusula Köprü, eşleşmiş cihazların arasındaki her şeyi birbirinden bağımsız üç matematikle korur: X25519, ML-KEM-1024 ve HQC. Her bağlantıda yeni anahtar, üç imzalı güncellemeler, açık kaynak.">
+  <meta name="description" content="Pusula Köprü, eşleşmiş cihazların arasındaki her şeyi beş katmanlı bir anahtarla korur: X25519, ML-KEM-1024, FrodoKEM, HQC ve Classic McEliece; veriyi ChaCha20 ve AES ile iki kat şifreler. Her bağlantıda yeni anahtar, üç imzalı güncellemeler, açık kaynak.">
   <meta name="theme-color" content="#0D0F16">
   <link rel="canonical" href="https://oalabs.dev/kopru/guvenlik/">
   <link rel="alternate" hreflang="tr" href="https://oalabs.dev/kopru/guvenlik/">
   <link rel="alternate" hreflang="en" href="https://oalabs.dev/en/kopru/security/">
   <link rel="alternate" hreflang="x-default" href="https://oalabs.dev/kopru/guvenlik/">
   <meta property="og:title" content="Pusula Köprü güvenliği: kuantum çağına hazır">
-  <meta property="og:description" content="Üç ayrı matematik, her bağlantıda yeni anahtar, üç imzalı güncellemeler. Kodu açık.">
+  <meta property="og:description" content="Beş katmanlı anahtar, iki kat veri şifrelemesi, üç imzalı güncellemeler. Kodu açık.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="OA Labs">
   <meta property="og:image" content="https://oalabs.dev/kopru/img/icon.png">
-  <link rel="icon" href="../img/favicon.png">
+  <link rel="icon" href="/kopru/img/favicon.png">
+  
+  
   <link rel="preload" href="/fonts/dm-sans-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css">
-  <link rel="stylesheet" href="../../site.css">
+  <link rel="stylesheet" href="/site.css">
   <style>
     body { overflow-x: clip; }
     .dsp { font-family: var(--display); font-weight: 800; letter-spacing: -0.035em; }
@@ -50,8 +52,66 @@
   .rings svg { width: 100%; height: 100%; overflow: visible; }
   .ring { fill: none; stroke-width: 2; transform-origin: 260px 260px; }
   .ring.r1 { stroke: var(--blue); stroke-dasharray: 3 9; animation: spin 60s linear infinite; }
+:root { --teal: #4FD1C5; --vio: #A58CFF; --rose: #F27BA0; }
+  /* ---------- C: büyük sayılar ---------- */
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
+  .bg { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: start; }
+  .bg .n { font: 800 88px/0.8 var(--display); letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 2px var(--c); }
+  .bg .fam { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .bg h3 { margin: 6px 0 8px; font: 800 28px/1.05 var(--display); letter-spacing: -.02em; }
+  .bg p { margin: 0; color: var(--text-2); font-size: 16px; line-height: 1.5; }
+  .bg .tg { display: inline-block; margin-top: 12px; }
+  .big .sum { grid-column: span 1; border-radius: 26px; padding: 26px; background: rgba(242,165,65,.10); border: 2px solid var(--amber); align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+  .big .sum b { font: 800 30px/1.08 var(--display); letter-spacing: -.02em; }
+  .big .sum span { margin-top: 10px; color: var(--text-2); font-size: 16px; }
+  .why { align-self: center; padding-left: 116px; }
+  .why p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.6; max-width: 34em; }
+  .why b { color: var(--text); }
+  .eq { margin-top: 64px; padding: 44px 24px 40px; text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .eq-row { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .eq .en { font: 800 76px/1 var(--display); color: transparent; -webkit-text-stroke: 2px var(--c); letter-spacing: -.04em; }
+  .eq .op { font: 700 40px/1 var(--display); color: var(--faint); }
+  .eq .ek { width: 92px; height: 92px; border-radius: 28px; background: var(--amber); color: var(--amber-ink); display: grid; place-items: center; box-shadow: 0 0 60px rgba(242,165,65,.35); }
+  .eq .ek svg { width: 48px; height: 48px; }
+  .eq-t { margin: 30px 0 0; font: 800 clamp(24px,2.6vw,34px)/1.15 var(--display); letter-spacing: -.02em; }
+  .eq-t b { color: var(--amber); }
+  .eq-s { margin: 10px 0 0; color: var(--muted); font-size: 17px; }
+  @media (max-width: 900px) { .big { grid-template-columns: 1fr; } }
+  .layers2 { display: grid; gap: 16px; }
+  .l2 { display: grid; grid-template-columns: 84px 1fr; gap: 18px; align-items: start; }
+  .l2 .n { font: 800 72px/0.85 var(--display); color: transparent; -webkit-text-stroke: 2px var(--c); letter-spacing: -.05em; }
+  .l2 .fam { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .l2 h3 { margin: 6px 0 8px; font: 800 26px/1.05 var(--display); letter-spacing: -.02em; }
+  .l2 p { margin: 0; color: var(--text-2); font-size: 16px; line-height: 1.5; }
+  .eq2 { margin-top: 56px; padding: 36px 24px 34px; text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .eq2 .row { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .eq2 .en { font: 800 64px/1 var(--display); color: transparent; -webkit-text-stroke: 2px var(--c); letter-spacing: -.04em; }
+  .eq2 .op { font: 700 36px/1 var(--display); color: var(--faint); }
+  .eq2 .ek { width: 80px; height: 80px; border-radius: 24px; background: var(--green); color: #0B1A12; display: grid; place-items: center; box-shadow: 0 0 60px rgba(91,196,140,.35); }
+  .eq2 .ek svg { width: 42px; height: 42px; }
+  .eq2 .t { margin: 26px 0 0; font: 800 clamp(22px,2.4vw,31px)/1.15 var(--display); letter-spacing: -.02em; }
+  .eq2 .t b { color: var(--green); }
+  .eq2 .s { margin: 10px 0 0; color: var(--muted); font-size: 16.5px; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin-top: 40px; }
+  .cd3 { border-radius: 22px; background: var(--surface); border: 1px solid var(--border); padding: 24px; }
+  .cd3 h3 { margin: 0 0 8px; font: 800 21px/1.15 var(--display); }
+  .cd3 p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+  @media (max-width: 900px) { .cards3 { grid-template-columns: 1fr; } .eq2 .en { font-size: 46px } }
+  .rg { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 56px; align-items: center; }
+  .rings2 { width: 100%; max-width: 460px; justify-self: center; aspect-ratio: 1; }
+  .rings2 svg { width: 100%; height: 100%; overflow: visible; }
+  .rr { fill: none; stroke-width: 3; transform-origin: 230px 230px; }
+  .rr.a { stroke: var(--rose); stroke-dasharray: 46 12; animation: sp 110s linear infinite; }
+  .rr.b { stroke: var(--teal); stroke-dasharray: 16 9; animation: sp 80s linear infinite reverse; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .rr { animation: none } }
+  .tagr { font: 700 13px var(--body); letter-spacing: .06em; }
+  @media (max-width: 900px) { .rg { grid-template-columns: 1fr; } .rings2 { max-width: 320px } }
   .ring.r2 { stroke: var(--green); stroke-dasharray: 14 8; animation: spin 90s linear infinite reverse; }
   .ring.r3 { stroke: var(--amber); stroke-dasharray: 40 10; animation: spin 120s linear infinite; }
+  svg .ring.r1 { stroke: #A58CFF; stroke-dasharray: 2 8; }
+  .ring.r4 { stroke: var(--blue); stroke-dasharray: 10 8; animation: spin 75s linear infinite reverse; }
+  .ring.r5 { stroke: #4FD1C5; stroke-dasharray: 24 9; animation: spin 100s linear infinite reverse; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .ring { animation: none !important; } }
   .tagr { font: 700 13px var(--body); letter-spacing: .06em; }
@@ -121,17 +181,74 @@
     .ses.now { border-color: var(--green); }
     .ses.now .gone { color: var(--green); }
 
-    /* Sunucu ne görür */
-    .sees { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .see { border-radius: 22px; padding: 26px 26px 22px; border: 1px solid var(--border); background: var(--surface); }
-    .see h3 { margin: 0 0 16px; display: flex; align-items: center; gap: 12px; font: 800 22px/1.15 var(--display); }
-    .see h3 i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; }
-    .see.no h3 i { background: rgba(91,196,140,.16); color: var(--green); }
-    .see.yes h3 i { background: var(--surface-2); color: var(--muted); }
-    .see ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-    .see li { color: var(--text-2); padding-left: 18px; position: relative; font-size: 16px; }
-    .see li::before { content: ''; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
-    .see.yes li::before { background: var(--faint); }
+    /* Yüzen video butonu + açılır pencere */
+    .vfab { position: fixed; right: 22px; bottom: 22px; z-index: 50; display: flex; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 999px; border: 1px solid var(--border-2); background: rgba(20,22,30,.92); backdrop-filter: blur(12px); color: var(--text); cursor: pointer; box-shadow: 0 12px 40px rgba(0,0,0,.45); font: inherit; text-align: left; transition: transform .2s, border-color .2s; }
+    .vfab:hover { transform: translateY(-2px); border-color: var(--amber); }
+    .vfab-th { width: 64px; height: 40px; border-radius: 999px; background-size: cover; background-position: center; display: grid; place-items: center; position: relative; }
+    .vfab-th i { width: 26px; height: 26px; border-radius: 50%; background: var(--amber); color: var(--amber-ink); display: grid; place-items: center; box-shadow: 0 0 0 0 rgba(242,165,65,.6); animation: vpulse 2.4s ease-out infinite; }
+    .vfab-th i svg { width: 13px; height: 13px; margin-left: 2px; }
+    @keyframes vpulse { 0% { box-shadow: 0 0 0 0 rgba(242,165,65,.55); } 80%,100% { box-shadow: 0 0 0 12px rgba(242,165,65,0); } }
+    @media (prefers-reduced-motion: reduce) { .vfab-th i { animation: none; } }
+    .vfab-tx b { display: block; font: 700 14.5px/1.2 var(--display); }
+    .vfab-tx small { color: var(--muted); font-size: 12.5px; }
+    .vmodal { padding: 0; border: 0; background: transparent; max-width: min(1100px, 94vw); width: 100%; }
+    .vmodal::backdrop { background: rgba(5,6,10,.82); backdrop-filter: blur(6px); }
+    .vm-box { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 16px 16px 12px; }
+    .vm-top { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 12px; color: var(--text); }
+    .vm-top b { font: 800 18px var(--display); }
+    .vm-x { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border-2); background: var(--surface-2); color: var(--text); display: grid; place-items: center; cursor: pointer; }
+    .vm-x svg { width: 18px; height: 18px; }
+    .vmodal .vid video { width: 100%; display: block; border-radius: 14px; }
+    .vmodal .vid-cap { margin: 10px 4px 2px; color: var(--muted); font-size: 13.5px; }
+    @media (max-width: 640px) { .vfab { right: 14px; bottom: 14px; padding: 6px 14px 6px 6px; } .vfab-tx small { display: none; } .vfab-tx b { font-size: 13px; } .vfab-th { width: 48px; height: 34px; } }
+    /* Sunucu ne görür (S9) */
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 56px; }
+    .sv-eq .eq-row { align-items: flex-start; } .sv-eq .op { margin-top: 30px; }
+    .sv-eq .ic { width: 84px; height: 84px; color: var(--c); display: block; } .sv-eq .ic.dim { color: var(--faint); }
+    .sv-eq .lk { width: 58px; height: 58px; border-radius: 18px; background: var(--green); color: #06140c; display: grid; place-items: center; box-shadow: 0 0 44px rgba(80,200,120,.3); }
+    .sv-eq .lk svg { width: 30px; height: 30px; }
+    .sv-eq .srv { position: relative; width: 110px; height: 110px; display: grid; place-items: center; }
+    .sv-eq .srv .svring { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed var(--faint); animation: svsp 18s linear infinite; }
+    @keyframes svsp { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .sv-eq .srv .svring { animation: none; } }
+    .sv-eq .srv .ic { width: 54px; height: 54px; }
+    .sv-eq .lab { display: block; margin-top: 8px; font: 700 12px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: center; }
+    .sv-eq .cell { display: flex; flex-direction: column; align-items: center; }
+    @media (max-width: 900px) { .two { grid-template-columns: 1fr; } .sv-eq .ic { width: 60px; height: 60px; } .sv-eq .srv { width: 84px; height: 84px; } }
+
+    /* Üçlü imza (İ1) */
+
+  :root { --teal:#4FD1C5; --vio:#A58CFF; --rose:#F27BA0; --gold:#E9C46A; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 40px; }
+  .s3 { display: grid; grid-template-columns: 80px 1fr; gap: 16px; align-items: start; }
+  .s3 .n { font: 800 84px/0.82 var(--display); color: transparent; -webkit-text-stroke: 2px var(--c); letter-spacing: -.05em; }
+  .s3 .fam { font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .s3 h3 { margin: 6px 0 8px; font: 800 24px/1.05 var(--display); letter-spacing: -.02em; }
+  .s3 p { margin: 0; color: var(--text-2); font-size: 15.5px; line-height: 1.5; }
+  .eq3 { margin-top: 52px; padding: 36px 24px 34px; text-align: center; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .eq3 .row { display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .eq3 .en { font: 800 64px/1 var(--display); color: transparent; -webkit-text-stroke: 2px var(--c); letter-spacing: -.04em; }
+  .eq3 .op { font: 700 36px/1 var(--display); color: var(--faint); }
+  .eq3 .ek { width: 80px; height: 80px; border-radius: 24px; background: var(--blue); color: #08111f; display: grid; place-items: center; box-shadow: 0 0 60px rgba(110,168,254,.35); }
+  .eq3 .ek svg { width: 42px; height: 42px; }
+  .eq3 .t { margin: 26px 0 0; font: 800 clamp(22px,2.4vw,31px)/1.15 var(--display); letter-spacing: -.02em; }
+  .eq3 .t b { color: var(--blue); }
+  .eq3 .s { margin: 10px 0 0; color: var(--muted); font-size: 16.5px; max-width: 46em; margin-left: auto; margin-right: auto; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin-top: 36px; }
+  .fc { border-radius: 22px; background: var(--surface); border: 1px solid var(--border); padding: 22px 24px; }
+  .fc h3 { margin: 0 0 8px; font: 800 20px/1.15 var(--display); } .fc p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .rg3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 56px; align-items: center; }
+  .rings3 { width: 100%; max-width: 460px; aspect-ratio: 1; justify-self: center; }
+  .rings3 svg { width: 100%; height: 100%; overflow: visible; }
+  .rq { fill: none; stroke-width: 3; transform-origin: 230px 230px; }
+  .rq.a { stroke: var(--gold); stroke-dasharray: 46 12; animation: sp 120s linear infinite; }
+  .rq.b { stroke: var(--vio); stroke-dasharray: 16 9; animation: sp 90s linear infinite reverse; }
+  .rq.c { stroke: var(--blue); stroke-dasharray: 4 8; animation: sp 70s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .rq { animation: none } }
+  .tagr { font: 700 13px var(--body); letter-spacing: .06em; }
+  .stack3 { display: grid; gap: 22px; }
+  @media (max-width: 900px) { .three, .facts, .rg3 { grid-template-columns: 1fr; } .eq3 .en { font-size: 46px } .rings3 { max-width: 320px } }
 
     /* Üçlü imza */
     .seals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) ; gap: 18px; position: relative; }
@@ -209,7 +326,7 @@
     <nav class="wrap nav" aria-label="Site">
       <a class="crumb-home" href="/"><span class="oa-mark" aria-hidden="true"><svg viewBox="2 0 100 100" width="100%" height="100%"><path d="M26 86 L52 14 L78 86" fill="none" style="stroke:var(--amber)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="58" r="28" fill="none" stroke="currentColor" stroke-width="10"/></svg></span>OA Labs</a>
       <span class="crumb" aria-hidden="true">/</span>
-      <a class="crumb-app" href="../" style="color:var(--text);text-decoration:none"><img src="../img/icon.png" alt="" width="30" height="30">Pusula Köprü</a>
+      <a class="crumb-app" href="/kopru/" style="color:var(--text);text-decoration:none"><img src="/kopru/img/icon.png" alt="" width="30" height="30">Pusula Köprü</a>
       <span class="crumb sec-crumb" aria-hidden="true">/</span>
       <span class="sec-crumb" style="font-size:15px;color:var(--text-2)">Güvenlik</span>
       <div class="nav-links" style="justify-content: flex-end">
@@ -227,51 +344,46 @@
       <div class="wrap">
         <div class="a-grid">
           <div>
-            <p class="a-eyebrow">Pusula Köprü 1.0 · Güvenlik</p>
+            <p class="a-eyebrow">Pusula Köprü 1.1 · Güvenlik</p>
             <h1 id="h1" class="dsp">Kuantum çağına <em>hazır.</em></h1>
-            <p class="lead">Eşleşmiş cihazların arasındaki dosyalar, pano ve komutlar birbirinden bağımsız üç ayrı matematikle sarılır. Biri bir gün zayıf çıksa bile diğer ikisi korumaya devam eder.</p>
+            <p class="lead">Eşleşmiş cihazların arasındaki dosyalar, pano ve komutlar <b style="color:var(--text)">beş katmanlı</b> bir anahtarla sarılır: biri klasik, dördü kuantuma dayanıklı. Biri bile ayakta kaldığı sürece verin korunur.</p>
             <ul class="a-legend">
-              <li><i style="background:var(--amber)"></i><div><b>X25519</b> <small>· bugünün en çok incelenmiş eliptik eğrisi</small></div></li>
-              <li><i style="background:var(--green)"></i><div><b>ML-KEM-1024</b> <small>· NIST’in kuantuma dayanıklı standardı</small></div></li>
-              <li><i style="background:var(--blue)"></i><div><b>HQC</b> <small>· tamamen farklı matematik, yedek kalkan</small></div></li>
+              <li><i style="background:var(--amber)"></i><div><b>X25519</b> <small>· eliptik eğri, bugünün en çok sınanmış yöntemi</small></div></li>
+              <li><i style="background:var(--green)"></i><div><b>ML-KEM-1024</b> <small>· NIST'in kuantuma dayanıklı standardı</small></div></li>
+              <li><i style="background:#4FD1C5"></i><div><b>FrodoKEM-1344</b> <small>· en temkinli kafes yöntemi</small></div></li>
+              <li><i style="background:var(--blue)"></i><div><b>HQC</b> <small>· kod tabanlı, NIST'in yedek seçimi</small></div></li>
+              <li><i style="background:#A58CFF"></i><div><b>Classic McEliece</b> <small>· Goppa kodları, ek katman</small></div></li>
             </ul>
           </div>
           <div class="rings" aria-hidden="true">
             <svg viewBox="0 0 520 520">
         <defs><radialGradient id="glow"><stop offset="0" stop-color="rgba(242,165,65,.28)"/><stop offset="1" stop-color="rgba(242,165,65,0)"/></radialGradient></defs>
         <circle cx="260" cy="260" r="250" fill="url(#glow)"/>
-        <circle class="ring r1" cx="260" cy="260" r="236"/>
-        <circle class="ring r2" cx="260" cy="260" r="180"/>
-        <circle class="ring r3" cx="260" cy="260" r="124"/>
-        <rect x="228.0" y="10" width="64" height="24" rx="12" fill="#11131C" stroke="var(--blue)" stroke-opacity=".5"/><text class="tagr" x="260" y="27" text-anchor="middle" fill="var(--blue)">HQC</text>
-        <rect x="198.0" y="66" width="124" height="24" rx="12" fill="#11131C" stroke="var(--green)" stroke-opacity=".5"/><text class="tagr" x="260" y="83" text-anchor="middle" fill="var(--green)">ML-KEM-1024</text>
-        <rect x="218.0" y="122" width="84" height="24" rx="12" fill="#11131C" stroke="var(--amber)" stroke-opacity=".5"/><text class="tagr" x="260" y="139" text-anchor="middle" fill="var(--amber)">X25519</text>
-        <rect x="212" y="214" width="96" height="96" rx="26" fill="var(--amber)"/>
-        <g transform="translate(236 238)" fill="none" stroke="var(--amber-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h20l12 12v30a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z"/><path d="M30 2v12h12"/></g>
+        <circle class="ring r1" cx="260" cy="260" r="240"/>
+        <circle class="ring r4" cx="260" cy="260" r="204"/>
+        <circle class="ring r2" cx="260" cy="260" r="168"/>
+        <circle class="ring r5" cx="260" cy="260" r="132"/>
+        <circle class="ring r3" cx="260" cy="260" r="96"/>
+        <rect x="205.0" y="8" width="110" height="24" rx="12" fill="#11131C" stroke="#A58CFF" stroke-opacity=".55"/><text class="tagr" x="260" y="25" text-anchor="middle" fill="#A58CFF">McEliece</text>
+        <rect x="228.0" y="44" width="64" height="24" rx="12" fill="#11131C" stroke="var(--blue)" stroke-opacity=".55"/><text class="tagr" x="260" y="61" text-anchor="middle" fill="var(--blue)">HQC</text>
+        <rect x="198.0" y="80" width="124" height="24" rx="12" fill="#11131C" stroke="var(--green)" stroke-opacity=".55"/><text class="tagr" x="260" y="97" text-anchor="middle" fill="var(--green)">ML-KEM-1024</text>
+        <rect x="208.0" y="116" width="104" height="24" rx="12" fill="#11131C" stroke="#4FD1C5" stroke-opacity=".55"/><text class="tagr" x="260" y="133" text-anchor="middle" fill="#4FD1C5">FrodoKEM</text>
+        <rect x="218.0" y="152" width="84" height="24" rx="12" fill="#11131C" stroke="var(--amber)" stroke-opacity=".55"/><text class="tagr" x="260" y="169" text-anchor="middle" fill="var(--amber)">X25519</text>
+        <rect x="224" y="226" width="72" height="72" rx="20" fill="var(--amber)"/>
+        <g transform="translate(244 246) scale(.75)" fill="none" stroke="var(--amber-ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h20l12 12v30a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z"/><path d="M30 2v12h12"/></g>
       </svg>
           </div>
         </div>
 
         <div class="trio">
-          <div class="tri"><span class="n">01</span><h3>Üç kat anahtar</h3><p>Klasik eliptik eğri ile NIST'in kuantum bilgisayarlara dayanıklı iki standardı birlikte çalışır. Saldırganın üçünü birden kırması gerekir.</p></div>
+          <div class="tri"><span class="n">01</span><h3>Beş kat anahtar</h3><p>Bir klasik ve dört kuantuma dayanıklı yöntem birlikte çalışır. Saldırganın beşini birden kırması gerekir.</p></div>
           <div class="tri"><span class="n">02</span><h3>Her bağlantıda yeni anahtar</h3><p>Bugün kaydedilen trafik, cihazlarından biri yıllar sonra ele geçirilse bile çözülemez.</p></div>
           <div class="tri"><span class="n">03</span><h3>Sunucumuz körü körüne taşır</h3><p>İnternet üzerinden giden her şey uçtan uca şifreli. OA Labs ne içeriği görebilir ne de kimin kime ne gönderdiğini.</p></div>
         </div>
       </div>
     </section>
 
-    <section class="wrap sec" id="video" aria-labelledby="video-h" style="padding-top:72px">
-      <div class="sec-head">
-        <p class="ey">1 dakikada</p>
-        <h2 id="video-h" class="dsp">Verilerim nasıl<br>şifreleniyor?</h2>
-      </div>
-      <div style="max-width:1100px">
-          <div class="vid"><video controls playsinline preload="none" poster="../video/sifreleme-kapak.jpg" aria-label="Verilerim nasıl şifreleniyor? (animasyon)"><source src="../video/sifreleme.mp4" type="video/mp4"></video></div>
-          <p class="vid-cap">Verilerim nasıl şifreleniyor? · 1 dakikalık animasyon, ses yok</p>
-      </div>
-    </section>
-
-    <section class="wrap sec" aria-labelledby="neden-h" style="padding-top:72px">
+        <section class="wrap sec" aria-labelledby="neden-h" style="padding-top:72px">
       <div class="sec-head">
         <p class="ey">Neden şimdi?</p>
         <h2 id="neden-h" class="dsp">Bugün kaydedilen,<br>yarın çözülmesin.</h2>
@@ -285,26 +397,21 @@
     <section class="wrap sec" id="katmanlar" aria-labelledby="kat-h">
       <div class="sec-head">
         <p class="ey">Anahtar değişimi</p>
-        <h2 id="kat-h" class="dsp">Üç ayrı matematik,<br>tek anahtar.</h2>
-        <p>İki cihazın ortak anahtarı birbirinden bağımsız üç yöntemle birlikte kurulur. Üçünün sonucu birleştirilip tek bir anahtar türetilir; bu anahtarı bulmak için üçünün birden kırılması gerekir.</p>
+        <h2 id="kat-h" class="dsp">Beş katman,<br>dört matematik ailesi.</h2>
       </div>
-      <div class="layers">
-        <div class="lay">
-          <div class="lay-row"><span class="badge">EC</span><div><b>X25519 <small>eliptik eğri</small></b><span>Bugünün en çok incelenmiş anahtar değişimi. Signal, WhatsApp ve HTTPS bağlantılarının çoğu bunu kullanır.</span></div></div>
-          <div class="lay-row"><span class="badge">ML</span><div><b>ML-KEM-1024 <small>kafes · NIST FIPS 203</small></b><span>NIST'in kuantuma dayanıklı standardı. Üç güvenlik seviyesinin en yükseğini kullanıyoruz.</span></div></div>
-          <div class="lay-row"><span class="badge">HQC</span><div><b>HQC <small>hata düzeltme kodları</small></b><span>NIST'in ML-KEM'e yedek olarak seçtiği yöntem. Kafes yöntemlerinde bir zayıflık bulunursa ayakta kalır.</span></div></div>
-        </div>
-        <div class="merge" aria-hidden="true">
-          <svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c14 0 18 17 30 17M4 27h30M4 44c14 0 18-17 30-17M34 27h14M42 21l6 6-6 6"/></svg>
-          HKDF ile<br>birleşir
-        </div>
-        <div class="key">
-          <span class="ki"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14.5 8.5l2 2"/></svg></span>
-          <b>Tek oturum anahtarı</b>
-          <span>Biri kırılsa bile diğer ikisi anahtarı korur.</span>
-        </div>
-      </div>
-      <p class="note"><b style="color:var(--text)">Neden üç?</b> Kriptografi tarihinde güvendiğimiz yöntemler zaman zaman zayıf çıktı. 2026'da NIST'in kuantum sonrası imza adaylarından HAWK, iki yıllık uzman incelemesinden sonra zayıf bulundu ve yarışmadan çekildi. Tek bir yönteme bel bağlamak yerine, farklı matematiklere dayanan yöntemleri üst üste koyuyoruz.</p>
+      <div class="big"><div class="bg" style="--c:var(--amber)"><span class="n">1</span><div><span class="fam">Eliptik eğri · klasik</span><h3>X25519</h3><p>Bugünün en çok incelenmiş anahtar değişimi. Signal, WhatsApp ve HTTPS bağlantılarının çoğu bunu kullanır.</p></div></div>
+    <div class="bg" style="--c:var(--green)"><span class="n">2</span><div><span class="fam">Kafes</span><h3>ML-KEM-1024</h3><p>NIST'in kuantuma dayanıklı standardı (FIPS 203), en yüksek seviyesinde.</p></div></div>
+    <div class="bg" style="--c:var(--teal)"><span class="n">3</span><div><span class="fam">Yapısız kafes</span><h3>FrodoKEM-1344</h3><p>En temkinli kafes yöntemi. ML-KEM'in ek yapısında bir zayıflık bulunsa bile etkilenmez.</p></div></div>
+    <div class="bg" style="--c:var(--blue)"><span class="n">4</span><div><span class="fam">Hata düzeltme kodları</span><h3>HQC</h3><p>NIST'in yedek seçimi. Kafeslerden tamamen farklı bir probleme dayanır.</p></div></div>
+    <div class="bg" style="--c:var(--vio)"><span class="n">5</span><div><span class="fam">Goppa kodları</span><h3>Classic McEliece</h3><p>1978'den beri pratikte kırılamadı. 2026'daki yeni analizler güvenlik payını düşürdü; bu yüzden tek başına kullanılmaz, diğer dördünün üstüne eklenir.</p></div></div>
+    <div class="why"><p><b>Neden beş?</b> Kriptografide güvenilen yöntemler zaman zaman zayıf çıktı: 2026'da NIST adaylarından HAWK, iki yıllık incelemeden sonra yarışmadan çekildi. Bu yüzden tek bir yönteme, hatta tek bir matematik ailesine bel bağlamıyoruz.</p></div></div>
+      <div class="eq">
+  <div class="eq-row">
+    <span class="en" style="--c:var(--amber)">1</span><span class="op">+</span><span class="en" style="--c:var(--green)">2</span><span class="op">+</span><span class="en" style="--c:var(--teal)">3</span><span class="op">+</span><span class="en" style="--c:var(--blue)">4</span><span class="op">+</span><span class="en" style="--c:var(--vio)">5</span><span class="op">=</span><span class="ek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14.5 8.5l2 2"/></svg></span>
+  </div>
+  <p class="eq-t">Beşi tek bir anahtar olur. Bulmak için <b>beşinin birden</b> kırılması gerekir.</p>
+  <p class="eq-s">X25519 düşse bile geriye dört kuantuma dayanıklı katman kalır.</p>
+</div>
     </section>
 
     <section class="wrap sec" aria-labelledby="fs-h">
@@ -315,7 +422,7 @@
             <h2 id="fs-h" class="dsp">Her bağlantıda yeni anahtar.</h2>
           </div>
           <div class="prose">
-            <p>Eşleştirmede kurulan kalıcı anahtar, verini doğrudan şifrelemek için kullanılmaz. Cihazlar her bağlantıda (ve en geç saatte bir) üç yöntemle yeni, geçici anahtarlar üretir. Bu anahtarlar yalnız bellekte durur, iş bitince silinir.</p>
+            <p>Eşleştirmede kurulan kalıcı anahtar, verini doğrudan şifrelemek için kullanılmaz. Cihazlar her bağlantıda (ve en geç saatte bir) dört yöntemle yeni, geçici anahtarlar üretir; beşincisi eşleşmede kurulan kalıcı sırdır. Bu anahtarlar yalnız bellekte durur, iş bitince silinir.</p>
             <p>Telefonun bir gün çalınsa ya da bilgisayarın ele geçirilse bile, daha önce kaydedilmiş trafik çözülemez.</p>
           </div>
         </div>
@@ -331,14 +438,32 @@
     <section class="wrap sec" aria-labelledby="veri-h">
       <div class="sec-head">
         <p class="ey">Verinin kendisi</p>
-        <h2 id="veri-h" class="dsp">Her parça mühürlü.</h2>
-        <p>Anahtar kurulduktan sonra dosyalar, metinler, pano ve komutlar ChaCha20-Poly1305 ile şifrelenir. Signal ve WhatsApp'ın da kullandığı bu yöntem 256 bitlik anahtarla çalışır; bir kuantum bilgisayar bu güvenliği ancak yarıya indirebilir, geriye kalan da öngörülebilir gelecekte kırılamaz düzeyde.</p>
+        <h2 id="veri-h" class="dsp">Her parça<br>iki kat mühürlü.</h2>
+        <p>Anahtar kurulduktan sonra dosyalar, metinler, pano ve komutlar art arda iki ayrı yöntemle şifrelenir. İki yöntem tamamen farklı tasarımlara dayanır ve her birinin anahtarı ayrıdır; biri bir gün zayıf çıksa bile diğeri verini korumaya devam eder.</p>
       </div>
-      <div class="cards">
-        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>256 bit şifreleme</h3><p><span class="mono">ChaCha20-Poly1305</span> hem gizler hem de verinin değiştirilmediğini kanıtlar.</p></div>
-        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><h3>256 KB'lık parçalar</h3><p>Bir parça yolda değiştirilir, sırası karıştırılır ya da araya başka parça eklenirse alıcı fark eder ve dosyayı reddeder.</p></div>
-        <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div><h3>Tekrar saldırısına karşı</h3><p>Her iletide zaman damgası ve tek kullanımlık bir sayı var. Kaydedilip yeniden gönderilen bir "bilgisayarı kilitle" komutu işe yaramaz.</p></div>
-      </div>
+      <div class="rg"><div class="rings2" aria-hidden="true"><svg viewBox="0 0 460 460">
+  <defs><radialGradient id="gl"><stop offset="0" stop-color="rgba(91,196,140,.22)"/><stop offset="1" stop-color="rgba(91,196,140,0)"/></radialGradient></defs>
+  <circle cx="230" cy="230" r="225" fill="url(#gl)"/>
+  <circle class="rr a" cx="230" cy="230" r="200"/>
+  <circle class="rr b" cx="230" cy="230" r="140"/>
+  <rect x="160" y="18" width="140" height="26" rx="13" fill="#11131C" stroke="#F27BA0" stroke-opacity=".55"/><text class="tagr" x="230" y="36" text-anchor="middle" fill="#F27BA0">AES-256-GCM</text>
+  <rect x="145" y="78" width="170" height="26" rx="13" fill="#11131C" stroke="#4FD1C5" stroke-opacity=".55"/><text class="tagr" x="230" y="96" text-anchor="middle" fill="#4FD1C5">ChaCha20-Poly1305</text>
+  <rect x="182" y="182" width="96" height="96" rx="26" fill="#5BC48C"/>
+  <g transform="translate(206 204)" fill="none" stroke="#0B1A12" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="20" width="40" height="30" rx="6"/><path d="M12 20v-8a12 12 0 0 1 24 0v8"/></g>
+</svg></div><div class="layers2"><div class="l2" style="--c:var(--teal)"><span class="n">1</span><div><span class="fam">Akış şifresi · iç katman</span><h3>ChaCha20-Poly1305</h3><p>Signal ve WhatsApp'ın da kullandığı yöntem. Yalnız toplama, döndürme ve XOR işlemleriyle çalışır; her cihazda hızlıdır.</p></div></div>
+      <div class="l2" style="--c:var(--rose)"><span class="n">2</span><div><span class="fam">Blok şifresi · dış katman</span><h3>AES-256-GCM</h3><p>Dünyada en yaygın kullanılan şifreleme; bankalar, HTTPS ve devlet sistemleri buna güvenir. ChaCha20'den bambaşka bir iç yapıya sahiptir.</p></div></div>
+</div></div>  
+      <div class="eq2">
+    <div class="row"><span class="en" style="--c:var(--teal)">1</span><span class="op">+</span><span class="en" style="--c:var(--rose)">2</span><span class="op">=</span><span class="ek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></div>
+    <p class="t">Açmak için <b>ikisinin birden</b> kırılması gerekir.</p>
+    <p class="s">İkisi de 256 bitlik anahtarla çalışır. Kuantum bilgisayar bile bu güvenliği ancak yarıya indirebilir.</p>
+  </div>
+
+  <div class="cards3">
+    <div class="cd3"><h3>Ayrı ayrı anahtarlar</h3><p>İki katmanın anahtarı aynı oturumdan ama birbirinden bağımsız türetilir. Birinin anahtarı ötekini açmaya yaramaz.</p></div>
+    <div class="cd3"><h3>256 KB'lık parçalar</h3><p>Bir parça yolda değiştirilir, sırası karıştırılır ya da araya başka parça eklenirse alıcı fark eder ve dosyayı reddeder.</p></div>
+    <div class="cd3"><h3>Tekrar saldırısına karşı</h3><p>Her iletide zaman damgası ve tek kullanımlık bir sayı var. Kaydedilip yeniden gönderilen bir komut işe yaramaz.</p></div>
+  </div>
     </section>
 
     <section class="wrap sec" aria-labelledby="es-h">
@@ -352,43 +477,43 @@
         <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/></svg></div><h3>6 haneli kodla</h3><p>Kamera kullanılamadığında. Üç yanlış denemeden sonra kod yenilenir; tahminle eşleşme ihtimali milyonda birin altında kalır.</p></div>
         <div class="cd"><div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></div><h3>Kodla gönder</h3><p><span class="mono">7-ayva-kalem</span> gibi kısa bir kodla tek seferlik gönderimde SPAKE2 kullanılır. Kod sunucuya hiç gitmez; yanlış kodla bir deneme yapılınca kod kendini kapatır.</p></div>
       </div>
-      <p class="after">Eşleşme anahtarları cihazın kendi güvenli kasasında saklanır: Windows'ta kimlik bilgisi deposunda, Android'de Keystore'da. 1.0'dan önce eşleştirdiğin cihazları yeniden eşleştirmen gerekmez: iki cihaz ilk bağlandığında eşleşme, üç katmanlı oturumdan türetilen bir sırla kendiliğinden güçlenir.</p>
+      <p class="after">Eşleşme anahtarları cihazın kendi güvenli kasasında saklanır: Windows'ta kimlik bilgisi deposunda, Android'de Keystore'da. 1.0'dan önce eşleştirdiğin cihazları yeniden eşleştirmen gerekmez: iki cihaz ilk bağlandığında eşleşme, beş katmanlı anahtar değişiminden türetilen bir sırla kendiliğinden güçlenir.</p>
     </section>
 
     <section class="wrap sec" aria-labelledby="sv-h">
       <div class="sec-head">
         <p class="ey">Sunucu</p>
         <h2 id="sv-h" class="dsp">Sunucumuz ne görür,<br>ne görmez.</h2>
-        <p>Cihazlar aynı Wi-Fi'deyse veri doğrudan aralarında gider; sunucuya hiç uğramaz. Farklı ağlardaysanız OA Labs sunucusu yalnız postacı görevi görür.</p>
       </div>
-      <div class="sees">
-        <div class="see no"><h3><i>✕</i>Sunucu göremez</h3><ul>
-          <li>Dosyaların, metinlerin ve komutların içeriği</li>
-          <li>Dosya adları</li>
-          <li>Hangi kutunun kime ait olduğu (kutu adı eşleşme anahtarından türetilir)</li>
-          <li>Şifreleme anahtarları</li>
-        </ul></div>
-        <div class="see yes"><h3><i>◐</i>Sunucu görür</h3><ul>
-          <li>Şifreli bir paketin geldiği ve boyutu</li>
-          <li>Paketin ne zaman geldiği</li>
-          <li>Bağlanan cihazın IP adresi</li>
-        </ul></div>
-      </div>
-      <p class="after">İnternet üzerinden gönderilen dosyalar alıcı indirdikten sonra silinir; indirilmeyenler en geç 24 saat içinde kendiliğinden silinir.</p>
+      <div class="two">
+<div class="bg" style="--c:var(--green)"><span class="n">1</span><div><span class="fam">Aynı Wi-Fi</span><h3>Doğrudan gider</h3><p>Telefon ile bilgisayar aynı ağdaysa veri doğrudan aralarında gider. Sunucuya hiç uğramaz.</p></div></div>
+<div class="bg" style="--c:var(--amber)"><span class="n">2</span><div><span class="fam">Farklı ağlar</span><h3>Kilitli bekler</h3><p>Uzaktaysanız paket sunucuda kilitli bekler. Sunucu yalnız geliş zamanını, boyutu ve IP adresini görür; içini göremez.</p></div></div>
+</div><div class="eq sv-eq"><div class="eq-row">
+<div class="cell" style="--c:var(--amber)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span class="lab">Telefon</span></div><span class="op">→</span>
+<div class="cell"><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></div><span class="op">→</span>
+<div class="cell"><div class="srv"><span class="svring"></span><svg class="ic dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.5"/><path d="M7.5 7.2h.01M7.5 16.7h.01"/></svg></div><span class="lab">Sunucu</span></div><span class="op">→</span>
+<div class="cell"><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></div><span class="op">→</span>
+<div class="cell" style="--c:var(--amber)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg><span class="lab">Bilgisayar</span></div>
+</div>
+<p class="eq-t">İçeriği <b>senden başka kimse</b> göremez.</p>
+<p class="eq-s">Alıcı indirince silinir; indirilmeyen en geç 24 saatte kendiliğinden silinir.</p></div>
     </section>
 
     <section class="wrap sec" id="guncellemeler" aria-labelledby="gn-h">
       <div class="sec-head">
         <p class="ey">Güncellemeler</p>
-        <h2 id="gn-h" class="dsp">Üç imza olmadan kurulmaz.</h2>
+        <h2 id="gn-h" class="dsp">Üç imza olmadan<br>kurulmaz.</h2>
         <p>Köprü Windows'ta kendini kendiliğinden günceller. Güncellemelerin yayınlandığı yeri ele geçiren biri herkese sahte bir sürüm dağıtmaya çalışabilir. Bunu önlemek için her sürüm üç ayrı imzayla imzalanır.</p>
       </div>
-      <div class="seals">
-        <div class="seal"><span class="st"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><b>Ed25519</b><small>RFC 8032</small><p>Klasik eliptik eğri imzası.</p></div>
-        <div class="seal"><span class="st"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><b>ML-DSA-65</b><small>NIST FIPS 204</small><p>Kafes tabanlı, kuantuma dayanıklı imza standardı.</p></div>
-        <div class="seal"><span class="st"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><b>SLH-DSA</b><small>NIST FIPS 205 · SHAKE-256s</small><p>Yalnızca özet fonksiyonlarına dayanır. Matematiksel varsayımı en az olan, en temkinli yöntem.</p></div>
-      </div>
-      <div class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg><span><b>Üçü de doğrulanmadan güncelleme kurulmaz.</b> Uygulama indirdiği dosyanın boyutunu ve SHA-512 özetini de imzalı listeyle karşılaştırır; tek bayt bile farklıysa dosyayı siler. Android'de ise sistem, yeni APK'nın yüklü sürümle aynı anahtarla imzalandığını denetler; imzalı liste her sürümün yanında yayınlanır.</span></div>
+      <div class="three"><div class="s3" style="--c:var(--gold)"><span class="n">1</span><div><span class="fam">Eliptik eğri · klasik</span><h3>Ed25519</h3><p>Bugünün en yaygın dijital imzası. Hızlı ve küçük; SSH anahtarlarının çoğu da bunu kullanır.</p></div></div>
+<div class="s3" style="--c:var(--vio)"><span class="n">2</span><div><span class="fam">Kafes · NIST FIPS 204</span><h3>ML-DSA-65</h3><p>NIST'in kuantuma dayanıklı imza standardı.</p></div></div>
+<div class="s3" style="--c:var(--blue)"><span class="n">3</span><div><span class="fam">Özet fonksiyonları · NIST FIPS 205</span><h3>SLH-DSA</h3><p>Yalnız özet fonksiyonlarına dayanır; matematiksel varsayımı en az olan, en temkinli imza.</p></div></div></div><div class="eq3"><div class="row"><span class="en" style="--c:var(--gold)">1</span><span class="op">+</span><span class="en" style="--c:var(--vio)">2</span><span class="op">+</span><span class="en" style="--c:var(--blue)">3</span><span class="op">=</span><span class="ek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span></div>
+<p class="t">Üç imzanın <b>biri bile</b> tutmazsa güncelleme kurulmaz.</p>
+<p class="s">Uygulama dosyanın boyutunu ve SHA-512 özetini de imzalı listeyle karşılaştırır; tek bayt bile farklıysa dosyayı siler.</p></div><div class="facts">
+<div class="fc"><h3>Anahtarlar ayrı yerde</h3><p>İmza anahtarları güncellemelerin yayınlandığı yerde durmaz. Yayın hesabı ele geçirilse bile imzasız sürüm kurulmaz.</p></div>
+<div class="fc"><h3>Eski sürüme geri döndürülemez</h3><p>İmzalı liste sürüm numarasını da taşır; daha eski bir imzalı sürüm yeni diye kurdurulamaz.</p></div>
+<div class="fc"><h3>Android'de sistem denetler</h3><p>Android, yeni APK'nın yüklü sürümle aynı anahtarla imzalandığını kendisi kontrol eder; imzalı liste her sürümün yanında yayınlanır.</p></div>
+</div>
     </section>
 
     <section class="wrap sec" id="teknik" aria-labelledby="tk-h">
@@ -401,12 +526,14 @@
         <table>
           <thead><tr><th>Nerede</th><th>Algoritma</th><th>Standart</th><th>Kuantuma dayanıklı</th></tr></thead>
           <tbody>
-            <tr><td>Anahtar değişimi · klasik katman</td><td class="alg">X25519</td><td class="std">RFC 7748</td><td><span class="q n">Hayır<small>diğer iki katmanla birlikte</small></span></td></tr>
+            <tr><td>Anahtar değişimi · klasik katman</td><td class="alg">X25519</td><td class="std">RFC 7748</td><td><span class="q n">Hayır<small>diğer dört katmanla birlikte</small></span></td></tr>
             <tr><td>Anahtar değişimi · kafes katmanı</td><td class="alg">ML-KEM-1024</td><td class="std">NIST FIPS 203</td><td><span class="q y">● Evet</span></td></tr>
-            <tr><td>Anahtar değişimi · kod katmanı</td><td class="alg">HQC-5</td><td class="std">NIST tarafından seçildi (standart taslağı)</td><td><span class="q y">● Evet</span></td></tr>
+            <tr><td>Anahtar değişimi · yapısız kafes katmanı</td><td class="alg">FrodoKEM-1344</td><td class="std">ISO/IEC 18033-2 (2026) · Almanya BSI önerisi</td><td><span class="q y">● Evet</span></td></tr>
+            <tr><td>Anahtar değişimi · kod katmanı</td><td class="alg">HQC-5</td><td class="std">NIST tarafından seçildi (FIPS 207 hazırlanıyor)</td><td><span class="q y">● Evet</span></td></tr>
+            <tr><td>Kalıcı sır · Goppa kodu katmanı (eşleşmede)</td><td class="alg">Classic McEliece 6688128</td><td class="std">ISO/IEC 18033-2 (2026)<small style="display:block;color:var(--muted)">yeni analizler güvenlik payını düşürdü; yalnız ek katman</small></td><td><span class="q y">● Evet</span></td></tr>
             <tr><td>Anahtarları birleştirme</td><td class="alg">HKDF-SHA-256</td><td class="std">RFC 5869</td><td><span class="q y">● Evet</span></td></tr>
-            <tr><td>Karşı cihaz kapalıyken sunucuda bekleyen bağlantı ve dosyalar</td><td class="alg">ChaCha20-Poly1305</td><td class="std">anahtar, üç katmanlı ilk oturumdan türetilen sırdan</td><td><span class="q y">● Evet<small style="display:block;font-weight:400;color:var(--muted);white-space:normal">her bağlantıda yenilenmez</small></span></td></tr>
-            <tr><td>Veri şifreleme</td><td class="alg">ChaCha20-Poly1305</td><td class="std">RFC 8439</td><td><span class="q y">● Evet</span></td></tr>
+            <tr><td>Karşı cihaz kapalıyken sunucuda bekleyen bağlantı ve dosyalar</td><td class="alg">ChaCha20-Poly1305 + AES-256-GCM</td><td class="std">anahtar, beş katmanlı kalıcı sırdan</td><td><span class="q y">● Evet<small style="display:block;font-weight:400;color:var(--muted);white-space:normal">her bağlantıda yenilenmez</small></span></td></tr>
+            <tr><td>Veri şifreleme (iki katman, ayrı anahtarlar)</td><td class="alg">ChaCha20-Poly1305 + AES-256-GCM</td><td class="std">RFC 8439 · NIST FIPS 197</td><td><span class="q y">● Evet</span></td></tr>
             <tr><td>Eşleştirme doğrulaması</td><td class="alg">HMAC-SHA-256</td><td class="std">RFC 2104</td><td><span class="q y">● Evet</span></td></tr>
             <tr><td>Kodla gönder (eşleştirmeden)</td><td class="alg">SPAKE2 (P-256)</td><td class="std">RFC 9382</td><td><span class="q n">Hayır<small>kod tek kullanımlık, 10 dakikalık</small></span></td></tr>
             <tr><td>İnternetsiz gönder (telefondan telefona)</td><td class="alg">Google Nearby Connections</td><td class="std">4 haneli kodla onay</td><td><span class="q n">Hayır<small>Google'ın şifrelemesi</small></span></td></tr>
@@ -420,10 +547,10 @@
 
     <section class="wrap sec faq" id="sss" aria-labelledby="sss-h">
       <div class="sec-head"><p class="ey">Sık sorulanlar</p><h2 id="sss-h" class="dsp">Dürüst cevaplar.</h2></div>
-      <details open><summary>Köprü kırılamaz mı?</summary><p>Hiçbir yazılım için bunu dürüstçe söyleyemeyiz. Söyleyebileceğimiz şu: verin, birbirinden bağımsız üç matematiğe dayanan, bugün bilinen hiçbir yöntemle (kuantum bilgisayarlar dahil) çözülemeyen standartlarla korunuyor.</p></details>
+      <details open><summary>Köprü kırılamaz mı?</summary><p>Hiçbir yazılım için bunu dürüstçe söyleyemeyiz. Söyleyebileceğimiz şu: verin, dört farklı matematik ailesine dayanan beş katmanlı bir anahtarla ve iki ayrı şifreyle korunuyor; bugün bilinen hiçbir yöntem (kuantum bilgisayarlar dahil) bunları çözemiyor.</p></details>
       <details><summary>Cihazım ele geçirilirse ne olur?</summary><p>Şifreleme yoldaki veriyi korur. Telefonun ya da bilgisayarın kilidi açık hâlde başkasının eline geçerse, o kişi sen ne görüyorsan onu görür. Cihazlarını ekran kilidiyle koru; kaybettiğinde eşleşmeyi diğer cihazdan kaldır.</p></details>
-      <details><summary>Kodla ya da internetsiz gönderim de aynı mı?</summary><p>Hayır, bu ikisi eşleşmemiş cihazlar arasında tek seferlik gönderimdir. Kodla gönderimde dosyalar SPAKE2 ile kurulan anahtarla şifrelenir; internetsiz (telefondan telefona) gönderimde Google'ın Nearby Connections şifrelemesi ve iki ekranda görünen 4 haneli kod kullanılır. Kuantuma dayanıklı üç katman, eşleşmiş cihazlarının arasındaki her şeyi kapsar: aynı Wi-Fi'de ya da internet üzerinden.</p></details>
-      <details><summary>Diğer cihazımda eski sürüm var, ne olur?</summary><p>İki cihazda da 1.0 ya da üstü olmalı. Eski sürümle bağlantı kurulmaz; cihaz kartında "güncelle" uyarısı çıkar. Böylece kimse bağlantını eski, zayıf yola düşüremez.</p></details>
+      <details><summary>Kodla ya da internetsiz gönderim de aynı mı?</summary><p>Hayır, bu ikisi eşleşmemiş cihazlar arasında tek seferlik gönderimdir. Kodla gönderimde dosyalar SPAKE2 ile kurulan anahtarla şifrelenir; internetsiz (telefondan telefona) gönderimde Google'ın Nearby Connections şifrelemesi ve iki ekranda görünen 4 haneli kod kullanılır. Beş katmanlı anahtar ve iki kat şifreleme, eşleşmiş cihazlarının arasındaki her şeyi kapsar: aynı Wi-Fi'de ya da internet üzerinden.</p></details>
+      <details><summary>Diğer cihazımda eski sürüm var, ne olur?</summary><p>İki cihazda da 1.1 ya da üstü olmalı. Eski sürümle bağlantı kurulmaz; cihaz kartında "güncelle" uyarısı çıkar. Böylece kimse bağlantını eski, zayıf yola düşüremez.</p></details>
       <details><summary>QR mı, 6 haneli kod mu?</summary><p>Mümkünse QR. Kod da güvenlidir, ama QR'daki sır hem çok daha uzundur hem de ağdan hiç geçmez.</p></details>
       <details><summary>Kuantum bilgisayarlar bugün bunu kırabilir mi?</summary><p>Hayır. Bugünkü kuantum bilgisayarlar X25519'u bile kıramaz. Önlemi bugünden alıyoruz, çünkü bugün kaydedilen veri yarın çözülmeye çalışılabilir.</p></details>
       <details><summary>Yapay zekâ bu şifrelemeleri kırabilir mi?</summary><p>2026'da bir yapay zekâ modeli, aday aşamasındaki HAWK imzasına ve tur sayısı azaltılmış AES'e karşı bilinen saldırıları geliştirdi. Kullanımdaki standartlar (ML-KEM, ML-DSA, tam AES, ChaCha20) etkilenmedi. Tek bir yönteme güvenmemenin nedeni tam olarak bu.</p></details>
@@ -442,7 +569,7 @@
           <a class="btn big" href="/.well-known/security.txt">security.txt</a>
         </div>
       </div>
-      <p class="stamp">Bu sayfa en son 4 Aralık 2026'da, Pusula Köprü 1.0 için güncellendi.</p>
+      <p class="stamp">Bu sayfa en son 13 Aralık 2026'da, Pusula Köprü 1.1 için güncellendi.</p>
     </section>
   </main>
 
@@ -451,7 +578,7 @@
       <span>© 2026 <a href="/">OA Labs</a> · Oğuzhan Aydın</span>
       <div class="foot-links">
         <a href="mailto:destek@oalabs.dev">destek@oalabs.dev</a>
-        <a class="quiet" href="../">Pusula Köprü</a>
+        <a class="quiet" href="/kopru/">Pusula Köprü</a>
         <a class="quiet" href="/gizlilik/">Gizlilik politikası</a>
         <a class="quiet" href="/kosullar/">Kullanım koşulları</a>
         <a class="quiet" href="/iletisim/">İletişim</a>
@@ -459,6 +586,33 @@
     </div>
   </footer>
 
-  <script src="../../i18n-site.js"></script>
+  
+
+    <!-- Yüzen video butonu -->
+    <button class="vfab" id="vfab" type="button" aria-haspopup="dialog" aria-controls="vmodal">
+      <span class="vfab-th" style="background-image:url(/kopru/video/sifreleme-kapak.jpg)"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg></i></span>
+      <span class="vfab-tx"><b>Verilerim nasıl şifreleniyor?</b><small>1 dakikalık animasyon</small></span>
+    </button>
+    <dialog class="vmodal" id="vmodal" aria-label="Verilerim nasıl şifreleniyor?">
+      <div class="vm-box">
+        <div class="vm-top"><b>Verilerim nasıl şifreleniyor?</b><button type="button" class="vm-x" id="vmx" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="vid"><video controls playsinline preload="none" poster="/kopru/video/sifreleme-kapak.jpg" aria-label="Verilerim nasıl şifreleniyor? (animasyon)"><source src="/kopru/video/sifreleme.mp4" type="video/mp4"></video></div>
+        <p class="vid-cap">1 dakikalık animasyon · ses yok</p>
+      </div>
+    </dialog>
+    <script>
+    (function(){
+      var b=document.getElementById('vfab'), d=document.getElementById('vmodal'), v=d.querySelector('video');
+      function open(){ if(!d.open){ d.showModal(); try{v.play()}catch(e){} } }
+      function close(){ v.pause(); d.close(); if(location.hash==='#video') history.replaceState(null,'',location.pathname+location.search); }
+      b.addEventListener('click',open);
+      document.getElementById('vmx').addEventListener('click',close);
+      d.addEventListener('click',function(e){ if(e.target===d) close(); });
+      d.addEventListener('cancel',function(e){ e.preventDefault(); close(); });
+      if(location.hash==='#video') open();   /* uygulamadaki "Videoyu izle" bağlantısı */
+      window.addEventListener('hashchange',function(){ if(location.hash==='#video') open(); });
+    })();
+    </script>
+  <script src="/i18n-site.js"></script>
 </body>
 </html>

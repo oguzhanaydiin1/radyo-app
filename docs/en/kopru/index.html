@@ -252,7 +252,7 @@
           <a class="btn big" href="https://api.oalabs.dev/indir/kopru/android"><svg class="os" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Download for Android</a>
         </div>
         <p class="meta" data-meta>Windows 10 and 11 · Android 7 and later · Free</p>
-        <a class="lock" href="#kuantum"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Quantum-resistant encryption:</b> three kinds of math, a new key every connection. See how it works →</span></a>
+        <a class="lock" href="#kuantum"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span><b>Quantum-resistant encryption:</b> a five-layer key, double encryption. See how it works →</span></a>
       </div>
 
       <div class="devices" aria-hidden="true">
@@ -305,9 +305,9 @@
     <section class="wrap qs" id="kuantum" aria-labelledby="qs-h">
       <div class="qs-box">
         <div class="qs-head">
-          <p class="qs-kick"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></i>New · Pusula Köprü 1.0</p>
+          <p class="qs-kick"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg></i>New · Pusula Köprü 1.1</p>
           <h2 id="qs-h" class="dsp">Ready for the quantum era.</h2>
-          <p>Everything between your paired devices is protected by three independent kinds of math. Even if one turns out weak someday, the others keep protecting you.</p>
+          <p>Everything between your paired devices is protected by a five-layer key and sealed with two separate ciphers. Even if one turns out weak someday, the others keep protecting you.</p>
         </div>
         <div style="position:relative;max-width:1000px;margin:0 auto 40px">
           <div class="vid"><video controls playsinline preload="none" poster="/kopru/video/encryption-en-cover.jpg" aria-label="How is my data encrypted? (animation)"><source src="/kopru/video/encryption-en.mp4" type="video/mp4"></video></div>
@@ -317,13 +317,15 @@
           <div class="qs-lay">
             <div class="qs-row"><span class="b">EC</span><div><strong>X25519 <small>elliptic curve</small></strong><span>The most scrutinized method, used by Signal, WhatsApp and HTTPS.</span></div></div>
             <div class="qs-row"><span class="b">ML</span><div><strong>ML-KEM-1024 <small>lattice · NIST FIPS 203</small></strong><span>NIST’s quantum-resistant standard, at its highest level.</span></div></div>
+            <div class="qs-row"><span class="b">FR</span><div><strong>FrodoKEM-1344 <small>unstructured lattice · ISO</small></strong><span>The most conservative lattice method; it doesn’t rely on ML-KEM’s extra structure.</span></div></div>
             <div class="qs-row"><span class="b">HQC</span><div><strong>HQC <small>error-correcting codes</small></strong><span>Completely different math from lattices: ML-KEM’s backup.</span></div></div>
+            <div class="qs-row"><span class="b">CM</span><div><strong>Classic McEliece <small>Goppa codes · at pairing</small></strong><span>An extra layer added once to the long-term secret.</span></div></div>
           </div>
           <div class="qs-merge" aria-hidden="true"><svg viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c14 0 18 17 30 17M4 27h30M4 44c14 0 18-17 30-17M34 27h14M42 21l6 6-6 6"/></svg>combined<br>with HKDF</div>
-          <div class="qs-key"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14.5 8.5l2 2"/></svg></i><strong>One session key</strong><span>Breaking it means breaking all three.</span></div>
+          <div class="qs-key"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14.5 8.5l2 2"/></svg></i><strong>One session key</strong><span>Breaking it means breaking all five.</span></div>
         </div>
         <div class="qs-trio">
-          <div class="qs-t"><h3>A new key every connection</h3><p>Traffic recorded today stays unreadable, even if a device is compromised years later.</p></div>
+          <div class="qs-t"><h3>A new key every connection</h3><p>Traffic recorded today stays unreadable, even if a device is compromised years later. Data is encrypted twice, with ChaCha20 and AES.</p></div>
           <div class="qs-t"><h3>Triple-signed updates</h3><p>No update installs unless Ed25519, ML-DSA-65 and SLH-DSA all verify.</p></div>
           <div class="qs-t"><h3>Open source</h3><p>We don’t invent our own crypto; we combine NIST standards in open code.</p></div>
         </div>
@@ -471,7 +473,7 @@
           <div class="gi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
           <h3>Quantum-resistant encryption</h3>
           <ul>
-            <li>A <b>new key every connection:</b> X25519 + ML-KEM-1024 + HQC, all three at once</li>
+            <li>A <b>new key every connection:</b> X25519 + ML-KEM-1024 + FrodoKEM + HQC, plus McEliece; data encrypted twice</li>
             <li>Data with <b>ChaCha20-Poly1305</b>; on the same Wi-Fi, <b>device to device</b></li>
             <li>When away it passes a server, but <b>the server can't read it</b></li>
             <li>Updates are <b>triple-signed</b>; no account needed, no data collected</li>
