@@ -357,5 +357,59 @@
    "English interface, audio output choice, global keyboard shortcuts.",
    "“Not working? Report it”: report a station that won’t play in one click."
   ]
+ },
+ {
+  "date": "2026-11-14",
+  "app": "radyo",
+  "version": "0.10.0",
+  "tr": [
+   "Podcast: Türkçe ve İngilizce podcast ara, önerilen programlara göz at, takip et, RSS adresiyle kendin ekle. Bölümler kaldığın yerden devam eder; hız (0,75×–2×) ve 15/30 saniye atlama var.",
+   "Müzik: bilgisayarındaki müzik klasörünü ekle; parçalar, albümler, sanatçılar, klasörler ve çalma listeleri. Karıştır, tekrar ve sıradaki listesi.",
+   "Şimdi çalıyor: dönen plak, pikap kolu ve senkron şarkı sözleri (dosyadan, yanındaki .lrc’den ya da isteğe bağlı olarak LRCLIB’den).",
+   "Dosyaların bilgisayarından çıkmaz; OA Radyo yalnızca çalar."
+  ],
+  "en": [
+   "Podcasts: search Turkish and English podcasts, browse recommended shows, follow them, or add your own by RSS address. Episodes resume where you left off; speed (0.75×–2×) and 15/30-second skips.",
+   "Music: add the music folder on your computer; tracks, albums, artists, folders and playlists. Shuffle, repeat and an up-next queue.",
+   "Now playing: a spinning record, tonearm and synced lyrics (from the file, a .lrc next to it, or optionally from LRCLIB).",
+   "Your files never leave your computer; OA Radyo only plays them."
+  ]
+ },
+ {
+  "date": "2026-11-16",
+  "app": "radyo",
+  "version": "0.10.1",
+  "tr": [
+   "Destek ol: Destek ve iletişim → Uygulama hakkında kartında \"Bir kahve ısmarla\" düğmesi (Buy Me a Coffee). OA Radyo ücretsiz ve reklamsız; isteyen buradan destek olabilir."
+  ],
+  "en": [
+   "Support us: a \"Buy me a coffee\" button in Support & contact → About the app (Buy Me a Coffee). OA Radyo is free and ad-free; anyone who wants to can support us here."
+  ]
+ },
+ {
+  "date": "2026-11-15",
+  "app": "harrier",
+  "version": "0.3.0",
+  "url": "https://github.com/oguzhanaydiin1/cihaz_bakim/releases/tag/v0.3.0",
+  "tr": [
+   "Koyu tema: Ayarlar → Genel → Tema: Açık, Koyu ya da Sisteme uy. \"Sisteme uy\" seçiliyse Windows'un (ya da telefonun) açık/koyu ayarı değişince uygulama da kendiliğinden değişir.",
+   "Hakkında ekranındaki OA Labs mührü iki temada da doğru renkte görünür."
+  ],
+  "en": [
+   "Dark theme: Settings → General → Theme: Light, Dark or Follow system. With \"Follow system\", the app changes automatically when Windows' (or the phone's) light/dark setting does.",
+   "The OA Labs seal on the About screen shows in the right colors in both themes."
+  ]
+ },
+ {
+  "date": "2026-11-16",
+  "app": "harrier",
+  "version": "0.3.1",
+  "url": "https://github.com/oguzhanaydiin1/cihaz_bakim/releases/tag/v0.3.1",
+  "tr": [
+   "Hakkında ekranında \"Bir kahve ısmarla\" düğmesi (Buy Me a Coffee). Uygulama ücretsiz ve reklamsız; isteyen buradan destek olabilir."
+  ],
+  "en": [
+   "A \"Buy me a coffee\" button on the About screen (Buy Me a Coffee). The app is free and ad-free; anyone who wants to can support us here."
+  ]
  }
 ]

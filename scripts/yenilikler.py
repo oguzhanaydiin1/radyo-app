@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Yenilikler sayfalarını (TR/EN) yeniden yazar.
 
-Pusula Browser'ın notları oa-tarayici deposundaki release-notes.md'den, tarihleri GitHub
-sürümlerinden gelir; böylece her yeni sürüm sayfaya kendiliğinden düşer. Öbür uygulamaların
-(ve release-notes.md'den önceki eski Pusula sürümlerinin) notları docs/yenilikler/notlar.json'da.
+Pusula Browser, Pusula Köprü, OA Labs Center ve Terazi'nin notları kendi depolarındaki
+release-notes.md'den, tarihleri GitHub sürümlerinden gelir; böylece her yeni sürüm sayfaya
+kendiliğinden düşer. Pusula'nın notlarında İngilizcesi de vardır; öbürlerinin İngilizcesi
+docs/yenilikler/ceviri_en.json'dan gelir (çevirisi olmayan madde İngilizce sayfada Türkçe görünür).
+Release-notes.md'si sürüm sürüm tutulmayan uygulamaların (OA Radyo, Harrier) ve eski Pusula
+sürümlerinin notları docs/yenilikler/notlar.json'da; aynı sürüm orada da varsa o kullanılır.
 
 Kullanım:  python3 scripts/yenilikler.py            (GitHub'dan çeker)
            python3 scripts/yenilikler.py --ilk      (notlar.json'u sayfalardan bir kez çıkarır)
@@ -15,6 +18,7 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', 'docs')
 REPO = 'oguzhanaydiin1/oa-tarayici'
 PAGES = {'tr': os.path.join(ROOT, 'yenilikler', 'index.html'), 'en': os.path.join(ROOT, 'en', 'yenilikler', 'index.html')}
 DATA = os.path.join(ROOT, 'yenilikler', 'notlar.json')
+CEVIRI = os.path.join(ROOT, 'yenilikler', 'ceviri_en.json')
 START, END = '<!-- YENILIKLER:BASLA -->', '<!-- YENILIKLER:BITIR -->'
 AYLAR = {'tr': ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
          'en': ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']}
@@ -27,6 +31,15 @@ APPS = {
     'center': {'name': 'OA Labs Center', 'icon': '/center/img/icon.png', 'href': {'tr': '/center/', 'en': '/en/center/'}},
 }
 MAX_ITEMS = 6
+
+# release-notes.md'den kendiliğinden çekilen öbür uygulamalar (yalnız Türkçe notlar, sürüm başına bir girdi)
+AUTO_APPS = {
+    'kopru': 'oguzhanaydiin1/pusula-kopru',
+    'center': 'oguzhanaydiin1/oa-labs-center',
+    'terazi': 'oguzhanaydiin1/oa-terazi',
+}
+# Sayfada gösterilmeyecek sürümler (ör. yalnız ayrı, geçici bir APK'yı ilgilendiren)
+SKIP = {'kopru': {'0.8.2', '0.8.3'}}
 
 def vkey(v): return tuple(int(x) for x in re.findall(r'\d+', v))
 
@@ -42,6 +55,8 @@ def short(t):
     if len(t) <= 190: return t
     m = re.search(r'^(.{40,190}?[.!?])(\s|$)', t)
     if m: return m.group(1)
+    m = re.search(r'^(.{40,190});\s', t)  # cümle çok uzunsa ilk ";"e kadar
+    if m: return m.group(1) + '.'
     return t[:180].rsplit(' ', 1)[0] + '…'
 
 def parse_notes(md):
@@ -59,9 +74,9 @@ def parse_notes(md):
 def pusula_entries():
     md = get(f'https://raw.githubusercontent.com/{REPO}/main/release-notes.md')
     notes = parse_notes(md)
-    rels = json.loads(get(f'https://api.github.com/repos/{REPO}/releases?per_page=100'))
-    dates = {r['tag_name'].lstrip('v'): (r['published_at'] or '')[:10] for r in rels if not r.get('draft')}
-    urls = {r['tag_name'].lstrip('v'): r['html_url'] for r in rels}
+    rel = release_dates(REPO)
+    dates = {v: d for v, (d, _) in rel.items()}
+    urls = {v: u for v, (_, u) in rel.items()}
     by_day = defaultdict(list)
     for v, n in notes.items():
         if v in dates and (n['tr'] or n['en']): by_day[dates[v]].append(v)
@@ -75,8 +90,39 @@ def pusula_entries():
         out.append(e)
     return out
 
+def release_dates(repo):
+    """Sürüm → (tarih, adres). Elle denemek için YENILIK_TARIHLER={repo: {sürüm: tarih}} dosyası verilebilir."""
+    local = os.environ.get('YENILIK_TARIHLER')
+    if local:
+        d = json.load(open(local)).get(repo, {})
+        return {v: (t, f'https://github.com/{repo}/releases/tag/v{v}') for v, t in d.items()}
+    rels = json.loads(get(f'https://api.github.com/repos/{repo}/releases?per_page=100'))
+    return {r['tag_name'].lstrip('v'): ((r['published_at'] or '')[:10], r['html_url'])
+            for r in rels if not r.get('draft') and r['tag_name'].startswith('v')}
+
+def md_item(t):
+    """Kısaltılmış madde → HTML (yalnız **kalın** biçimi korunur)."""
+    t = html.escape(short(t), quote=False)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+    return t.replace('**', '')
+
+def app_entries(app, repo, ceviri):
+    md = get(f'https://raw.githubusercontent.com/{repo}/main/release-notes.md')
+    rel = release_dates(repo)
+    out = []
+    for sec in re.split(r'^## ', md, flags=re.M)[1:]:
+        lines = sec.split('\n'); ver = lines[0].strip()
+        if not re.fullmatch(r'\d+\.\d+\.\d+', ver) or ver not in rel or ver in SKIP.get(app, ()): continue
+        items = [re.sub(r'^[•\-*]\s*', '', l).strip() for l in lines[1:] if re.match(r'\s*[•\-*]\s', l)]
+        if not items: continue
+        day, url = rel[ver]
+        tr = [md_item(x) for x in items]
+        out.append({'date': day, 'app': app, 'version': ver, 'url': url, 'auto': True,
+                    'tr': tr, 'en': [ceviri.get(x, x) for x in tr]})
+    return out
+
 def first_auto_version(entries):
-    vs = [e['version'] for e in entries if e.get('auto')]
+    vs = [e['version'] for e in entries if e.get('auto') and e['app'] == 'pusula']
     return min(vs, key=vkey) if vs else None
 
 def render(lang, entries):
@@ -124,7 +170,14 @@ def main():
         print(len(manual), 'girdi yazıldı:', DATA)
         return
     manual = json.load(open(DATA))
+    ceviri = json.load(open(CEVIRI)) if os.path.exists(CEVIRI) else {}
     auto = pusula_entries()
+    have = {(e['app'], e['version']) for e in manual}
+    for app, repo in AUTO_APPS.items():
+        try:
+            auto += [e for e in app_entries(app, repo, ceviri) if (app, e['version']) not in have]
+        except Exception as ex:  # bir uygulamanın notları alınamazsa öbürleri yine yazılsın
+            print(app, 'alınamadı:', ex)
     first = first_auto_version(auto)
     # Elle yazılmış Pusula girdileri yalnız otomatik notların başladığı sürümden öncesi için kullanılır
     manual = [e for e in manual if e['app'] != 'pusula' or (first and vkey(e['version']) < vkey(first))]

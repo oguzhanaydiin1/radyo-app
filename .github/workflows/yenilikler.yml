@@ -1,4 +1,4 @@
-# Yenilikler sayfasını Pusula Browser'ın sürüm notlarından günceller.
+# Yenilikler sayfasını Pusula Browser, Pusula Köprü, OA Labs Center ve Terazi'nin sürüm notlarından günceller.
 # Her 3 saatte bir (ve elle) çalışır; değişiklik varsa sayfayı yazıp gönderir, GitHub Pages yayınlar.
 name: Yenilikler
 
@@ -6,6 +6,13 @@ on:
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/yenilikler.py
+      - docs/yenilikler/notlar.json
+      - docs/yenilikler/ceviri_en.json
+      - .github/workflows/yenilikler.yml
 
 permissions:
   contents: write
