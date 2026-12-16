@@ -203,6 +203,29 @@ function toggleMini() {
   }
 }
 
+// ---------- Pıtı ----------
+// OA Labs'in masaüstü yol arkadaşı Pıtı açıksa (127.0.0.1:47831) radyo çalarken kulaklıkla dans eder.
+// Pıtı yoksa sessizce hiçbir şey olmaz.
+let pitiDancing = false;
+function pitiEvent(obj) {
+  try {
+    const body = JSON.stringify(obj);
+    const req = require('node:http').request(
+      { host: '127.0.0.1', port: 47831, path: '/event', method: 'POST', timeout: 800,
+        headers: { 'X-OA-Piti': '1', 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } },
+      (res) => res.resume(),
+    );
+    req.on('error', () => {});
+    req.on('timeout', () => req.destroy());
+    req.end(body);
+  } catch { /* Pıtı yok */ }
+}
+function pitiRadio(on) {
+  if (on === pitiDancing) return;
+  pitiDancing = on;
+  pitiEvent({ type: 'radio', on, source: 'Radyo' });
+}
+
 // ---------- Arayüzle iletişim ----------
 
 function registerIpc() {
@@ -224,6 +247,7 @@ function registerIpc() {
     updateTray();
     updateThumbar();
     sendMini('player:state', player);
+    pitiRadio(!!player.station && player.playing && !player.buffering);
   });
   ipcMain.on('player:cmd', (_e, cmd) => {
     if (!cmd || !['toggle', 'next', 'prev'].includes(cmd.type)) return;
@@ -554,7 +578,7 @@ if (!app.requestSingleInstanceLock()) {
     recorder.stopAndWait().finally(() => app.exit(0));
   });
 
-  app.on('will-quit', () => globalShortcut.unregisterAll());
+  app.on('will-quit', () => { pitiRadio(false); globalShortcut.unregisterAll(); });
 
   app.on('window-all-closed', () => {
     if (quitting || !settings.get().closeToTray) app.quit();
