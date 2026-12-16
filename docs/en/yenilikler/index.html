@@ -64,6 +64,10 @@
     </section>
     <section class="wrap news" aria-label="Release notes">
       <!-- YENILIKLER:BASLA -->
+      <h2 class="news-day"><time datetime="2026-12-15">15 December 2026</time></h2>
+      <div class="news-list">
+        <article class="rel"><img src="/kopru/img/icon.png" alt="" width="44" height="44"><div><h2><a href="/en/kopru/">Pusula Köprü</a><span>Version 1.1.1</span></h2><ul><li><b>Güvenlik denetimi düzeltmeleri:</b> 1.1'in kapsamlı güvenlik denetiminde bulunan 11 sorunun hepsi kapatıldı.</li><li><b>Kodla eşleştirme artık SPAKE2 ile:</b> 6 haneli kod ağdan geçmez ve araya giren biri onu kayıttan çözemez.</li><li><b>Cihaz adresi yalnız doğrulanınca değişir:</b> Aynı Wi-Fi'deki biri, sahte duyuruyla trafiği kendine çekemez.</li><li><b>Bekleyen mesajlar kaybolmaz:</b> Kapalı cihaza gönderilen metin artık 3 güne kadar teslim edilir (önce 15 dakikadan geç gelenler sessizce düşüyordu).</li><li><b>Daha güvenli dosya adları:</b> Uzantıyı ters gösteren görünmez karakterler silinir. Bilgisayarda yalnız belge ve resimler uzaktan yazdırılabilir.</li><li><b>Web sayfaları Köprü'ye hiç istek gönderemez;</b> yakındakilerde eşleşmemiş cihazlar ve eşleşmiş bir cihazın adını kullananlar ayrıca işaretlenir.</li></ul></div></article>
+      </div>
       <h2 class="news-day"><time datetime="2026-12-13">13 December 2026</time></h2>
       <div class="news-list">
         <article class="rel"><img src="/kopru/img/icon.png" alt="" width="44" height="44"><div><h2><a href="/en/kopru/">Pusula Köprü</a><span>Version 1.1.0</span></h2><ul><li><b>Five-layer key:</b> Every connection's key is now the combined result of four separate methods: X25519 + ML-KEM-1024 + FrodoKEM-1344 + HQC.</li><li><b>Double encryption:</b> Files, texts and commands are encrypted first with ChaCha20-Poly1305, then with AES-256-GCM, using two separate keys.</li><li><b>Existing pairings upgrade themselves:</b> No need to scan the QR code again.</li><li><b>Both devices need 1.1:</b> No connection is made with an older version; the device card shows an "update" notice.</li></ul></div></article>
