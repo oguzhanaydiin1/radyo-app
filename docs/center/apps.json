@@ -219,6 +219,40 @@
      "/CLOSEAPPLICATIONS"
     ]
    }
+  },
+  {
+   "id": "piti",
+   "name": "Pıtı",
+   "state": "yayinda",
+   "repo": "oguzhanaydiin1/oa-piti",
+   "color": "#F2A541",
+   "page": "https://oalabs.dev/piti/",
+   "page_en": "https://oalabs.dev/en/piti/",
+   "tagline": "Görev çubuğunda yaşayan küçük yol arkadaşın.",
+   "tagline_en": "A tiny companion that lives on your taskbar.",
+   "features": [
+    "Görev çubuğunun üstünde yürür, bilgisayarının halini yüz ifadesiyle anlatır",
+    "Bayramları ve özel günleri bilir, kıyafetini giyer",
+    "Not tutar, hatırlatır; odak modu",
+    "Disk, bellek, pil ve internet uyarıları",
+    "Ücretsiz, reklamsız, her şey bilgisayarında"
+   ],
+   "features_en": [
+    "Walks along your taskbar and shows how your PC is doing with its face",
+    "Knows holidays and special days and dresses up",
+    "Notes, reminders and a focus mode",
+    "Disk, memory, battery and internet alerts",
+    "Free, ad-free, everything stays on your PC"
+   ],
+   "windows": {
+    "asset": "^Piti_.*_x64-setup\\.exe$",
+    "key": "Piti",
+    "displayName": "Piti",
+    "exe": "oa-piti.exe",
+    "silent": [
+     "/S"
+    ]
+   }
   }
  ]
 }
