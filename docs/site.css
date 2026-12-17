@@ -113,6 +113,15 @@ section { padding: 72px 0; }
 .t-harrier p { font-size: 14px; color: #DCE6FF; }
 .t-harrier .tile-state { color: #BFD5FF; }
 .t-harrier .tile-head img { width: 44px; height: 44px; border-radius: 12px; }
+.t-piti { flex: 1 1 250px; min-height: 208px; padding: 24px; gap: 8px; background: #3A2A12; color: #fff; }
+.t-piti h3 { font-size: 24px; line-height: 1.1; margin-top: 6px; }
+.t-piti p { font-size: 14px; color: #F3E3C6; }
+.t-piti .tile-state { color: #F2C98A; }
+.t-piti .tile-head img { width: 44px; height: 44px; border-radius: 12px; }
+.b-pair .t-piti { padding: 30px 32px; gap: 10px; }
+.b-pair .t-piti h3 { font-size: clamp(30px, 3.4vw, 40px); }
+.b-pair .t-piti p { font-size: 16px; }
+.b-pair .t-piti .tile-plats { font-size: 14px; color: #F2C98A; }
 .t-soon { flex: 1; border-radius: 24px; padding: 18px 20px; flex-direction: row; align-items: center; gap: 14px; }
 .t-soon h3 { font-size: 19px; color: var(--text); }
 .t-soon p { margin-top: 2px; font-size: 13px; }

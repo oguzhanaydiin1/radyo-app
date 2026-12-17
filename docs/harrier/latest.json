@@ -1,13 +1,13 @@
 {
-  "version": "0.1.1",
-  "date": "2026-10-23",
+  "version": "0.3.3",
+  "date": "2026-12-16",
   "notes": {
-    "tr": "Düzeltme: Medya Küçültücü ve Konum Bilgisi Temizleyici'de “Klasör seç” düğmesi, OneDrive yedeklemesi açık olan bilgisayarlarda pencereyi açmıyordu. Bu ekranlar artık Resimler klasörünün gerçek yerini kullanıyor.",
-    "en": "Fix: the “Choose folder” button in Media Compressor and Location Data Cleaner didn’t open the dialog on computers with OneDrive backup turned on. These screens now use the real location of your Pictures folder."
+    "tr": "Temizlik bitince Pıtı açıksa kaç MB/GB yer açtığını söyler. Ayrıntılar GitHub sürüm notlarında.",
+    "en": "If Pıtı is running, it tells you how much space was freed when a cleanup finishes. Details in the GitHub release notes."
   },
   "windows": {
-    "url": "https://github.com/oguzhanaydiin1/cihaz_bakim/releases/download/v0.1.1/HarrierCleaner-Setup-0.1.1.exe",
-    "sha256": "b91d9f48ed47353f16d08a225021e51ba7ab37a67eb75f454cc4d37d20a213f5",
-    "size": 11128575
+    "url": "https://github.com/oguzhanaydiin1/cihaz_bakim/releases/download/v0.3.3/HarrierCleaner-Setup-0.3.3.exe",
+    "sha256": "74c76d29a2b4d1e66a47ce8ba45652dfe58b851d58e8b928484a17a9d366b55e",
+    "size": 11212181
   }
 }
