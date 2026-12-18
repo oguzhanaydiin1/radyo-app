@@ -4,6 +4,7 @@ name: Sunucu (api.oalabs.dev)
 # Gerekli GitHub "secret"ları (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, OA_ADMIN_KEY, OA_PEPPER
 #   RESEND_API_KEY (isteğe bağlı; e-posta listesinin onay e-postaları için)
+#   STEAM_API_KEY (isteğe bağlı; OAPlay'in Steam kütüphanesi için, https://steamcommunity.com/dev/apikey)
 on:
   push:
     branches: [main]
@@ -133,11 +134,14 @@ jobs:
           OA_ADMIN_KEY: ${{ secrets.OA_ADMIN_KEY }}
           OA_PEPPER: ${{ secrets.OA_PEPPER }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
         run: |
           printf '%s' "$OA_ADMIN_KEY" | npx wrangler secret put ADMIN_KEY
           printf '%s' "$OA_PEPPER" | npx wrangler secret put PEPPER
           # E-posta gönderimi (isteğe bağlı): GitHub'a RESEND_API_KEY eklenince etkinleşir.
           if [ -n "$RESEND_API_KEY" ]; then printf '%s' "$RESEND_API_KEY" | tr -d '[:space:]' | npx wrangler secret put RESEND_API_KEY; fi
+          # OAPlay Steam kütüphanesi (isteğe bağlı): GitHub'a STEAM_API_KEY eklenince etkinleşir.
+          if [ -n "$STEAM_API_KEY" ]; then printf '%s' "$STEAM_API_KEY" | tr -d '[:space:]' | npx wrangler secret put STEAM_API_KEY; fi
 
       - name: Resend anahtarı çalışıyor mu?
         if: steps.check.outputs.skip != '1' && env.RESEND_SET == 'true'

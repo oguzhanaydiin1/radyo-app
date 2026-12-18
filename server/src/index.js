@@ -13,6 +13,8 @@
  *   GET  /indir/{aydpos|aydadisyon}/windows  AydPos ve AydAdisyon kurulum dosyası (aydpos-indir deposunun son sürümünden)
  *   GET  /v1/releases?repo=oguzhanaydiin1/x  GitHub sürüm listesi (önbellekli; Center için)
  *   GET  /indir/{terazi|center}/{windows|android|zip}, /v1/{terazi|center}/latest  Aynısı, Terazi ve OA Labs Center için
+ *   GET  /indir/oaplay/{windows|android|android32|zip}, /v1/oaplay/latest  OAPlay (dosyalar oaplay-indir deposunun son sürümünden)
+ *   GET  /v1/oaplay/steam/owned?id=…  OAPlay: Steam kütüphanesi (STEAM_API_KEY gerekir; oaplay.js)
  *   GET  /v1/kopru/ws/:kutu    Pusula Köprü aktarımı (WebSocket): eşleşmiş iki cihaz farklı ağdayken
  *   PUT/GET/DELETE /v1/kopru/file/:kutu/:id   Aktarılan dosya (geçici, en fazla 100 MB, 24 saat)
  *   GET  /v1/podcast/search, /v1/podcast/feed, /v1/lyrics   OA Radyo web/Android için podcast ve söz vekili (media.js)
@@ -31,6 +33,7 @@
 import { sendFeedback, listIdeas, addIdea, voteIdea, adminFeedback, adminIdeas, listReviews, adminReviews } from './ideas.js';
 import { syncDevice, listDevices, removeDevice, addCommand, finishCommand, listAnnouncements, adminAnnouncements } from './center.js';
 import { podcastSearch, podcastFeed, lyrics } from './media.js';
+import { steamOwned } from './oaplay.js';
 import { start, verify, logout, handoff, redeem, me, deleteMe, adminUsers, mySessions, emailStart, emailVerify, mySync, myAvatar, setAvatar, deleteAvatar } from './auth.js';
 
 const APPS = new Set(['radyo']);
@@ -161,6 +164,11 @@ const DL_APPS = {
     repo: 'oguzhanaydiin1/oa-labs-center',
     files: { windows: 'OA-Labs-Center-Kurulum.exe', android: 'OA-Labs-Center-Android.apk', zip: 'OA-Labs-Center-Windows.zip' },
   },
+  // OAPlay'in kodu gizli depoda; dosyalar herkese açık oaplay-indir deposuna kopyalanır (AydPos gibi).
+  oaplay: {
+    repo: 'oguzhanaydiin1/oaplay-indir',
+    files: { windows: 'OAPlay-Kurulum.exe', android: 'OAPlay-Android.apk', android32: 'OAPlay-Android-32bit.apk', zip: 'OAPlay-Windows.zip' },
+  },
 };
 
 async function appLatest(app, ctx) {
@@ -219,6 +227,7 @@ async function releaseList(repo, env, ctx) {
 
 async function appDownload(app, kind, ctx) {
   const { repo: PUSULA_REPO, files: PUSULA_FILES } = DL_APPS[app];
+  if (!PUSULA_FILES[kind]) return new Response('Bulunamadı', { status: 404 });
   let info;
   try { info = await appLatest(app, ctx); } catch {
     return Response.redirect(`https://github.com/${PUSULA_REPO}/releases/latest/download/${PUSULA_FILES[kind]}`, 302);
@@ -226,7 +235,7 @@ async function appDownload(app, kind, ctx) {
   const f = info.files[kind];
   if (!f) return new Response('Bulunamadı', { status: 404 });
   const headers = {
-    'Content-Type': kind === 'android' ? 'application/vnd.android.package-archive' : 'application/octet-stream',
+    'Content-Type': kind.startsWith('android') ? 'application/vnd.android.package-archive' : 'application/octet-stream',
     'Content-Disposition': `attachment; filename="${f.name}"`,
     'Content-Length': String(f.size),
     'Cache-Control': 'public, max-age=86400',
@@ -471,7 +480,7 @@ export default {
         return new Response(r.body, { status: r.status, headers: { ...Object.fromEntries(r.headers), ...h } });
       }
 
-      const dl = url.pathname.match(/^\/indir\/(pusula|kopru|terazi|center|aydpos|aydadisyon)\/(windows|android|zip)$/);
+      const dl = url.pathname.match(/^\/indir\/(pusula|kopru|terazi|center|aydpos|aydadisyon|oaplay)\/(windows|android|android32|zip)$/);
       if (dl && (req.method === 'GET' || req.method === 'HEAD')) {
         if (req.method === 'GET') ctx.waitUntil(countDownload(req, env, dl[1], dl[2]).catch(() => {}));
         return await appDownload(dl[1], dl[2], ctx);
@@ -483,7 +492,7 @@ export default {
         if (body == null) return json({ ok: false, error: 'github' }, 502, h);
         return new Response(body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...h } });
       }
-      const lt = url.pathname.match(/^\/v1\/(pusula|kopru|terazi|center|aydpos|aydadisyon)\/latest$/);
+      const lt = url.pathname.match(/^\/v1\/(pusula|kopru|terazi|center|aydpos|aydadisyon|oaplay)\/latest$/);
       if (lt && req.method === 'GET') {
         const i = await appLatest(lt[1], ctx);
         return new Response(JSON.stringify({ ok: true, version: i.version, date: i.date,
@@ -491,6 +500,7 @@ export default {
           { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...h } });
       }
       // OA Radyo web/Android: podcast ve şarkı sözü vekili (media.js)
+      if (url.pathname === '/v1/oaplay/steam/owned' && req.method === 'GET') return await withCors(steamOwned(url, env, ctx), h);
       if (url.pathname === '/v1/podcast/search' && req.method === 'GET') return await withCors(podcastSearch(req, url, ctx), h);
       if (url.pathname === '/v1/podcast/feed' && req.method === 'GET') return await withCors(podcastFeed(req, url, ctx), h);
       if (url.pathname === '/v1/lyrics' && req.method === 'GET') return await withCors(lyrics(req, url, ctx), h);
