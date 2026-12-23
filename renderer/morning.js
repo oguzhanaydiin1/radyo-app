@@ -159,8 +159,11 @@
         u.voice = voice;
         u.lang = voice.lang;
         u.rate = 1;
-        u.onend = resolve;
-        u.onerror = resolve;
+        // Ses motoru bitti haberini vermezse bülten takılı kalmasın.
+        const guard = setTimeout(resolve, 8000 + line.length * 180);
+        const done = () => { clearTimeout(guard); resolve(); };
+        u.onend = done;
+        u.onerror = done;
         synth.speak(u);
       });
       await sleep(250);
@@ -226,6 +229,8 @@
       if (ducked) store.set('morningRestoreVol', null);
       running = null;
       setStatus();
+      const tt = $('#toast');
+      if (tt && /^Sabah bülteni/.test($('#toast-text').textContent)) tt.hidden = true;
     }
   }
 
