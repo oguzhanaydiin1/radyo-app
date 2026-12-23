@@ -411,5 +411,23 @@
   "en": [
    "A \"Buy me a coffee\" button on the About screen (Buy Me a Coffee). The app is free and ad-free; anyone who wants to can support us here."
   ]
+ },
+ {
+  "date": "2026-12-16",
+  "app": "piti",
+  "version": "0.2.0",
+  "url": "https://github.com/oguzhanaydiin1/oa-piti/releases/tag/v0.2.0",
+  "tr": [
+   "<b>İlk herkese açık sürüm:</b> görev çubuğunun üstünde yürüyen, bilgisayarının halini yüz ifadesiyle anlatan küçük yol arkadaşı.",
+   "<b>Özel günler:</b> Ramazan ve Kurban Bayramı, 23 Nisan, 19 Mayıs, 30 Ağustos, 29 Ekim, yılbaşı ve doğum gününde kıyafetini giyip kutlar; 10 Kasım, 18 Mart ve 15 Temmuz'da sakin kalır.",
+   "<b>Not, odak modu ve uyarılar:</b> yazdığın notu elinde tutar ve hatırlatır; disk, bellek, pil ve internet uyarıları verir.",
+   "<b>Diğer OA uygulamalarıyla bağlantı:</b> Radyo, Köprü, Terazi, Harrier ve Center açıkken Pıtı'ya haber verebilir."
+  ],
+  "en": [
+   "<b>First public release:</b> a tiny companion that walks along your taskbar and shows how your PC is doing with its face.",
+   "<b>Special days:</b> it dresses up and celebrates Ramadan and Eid al-Adha, 23 April, 19 May, 30 August, 29 October, New Year and your birthday; it stays calm on 10 November, 18 March and 15 July.",
+   "<b>Notes, focus mode and alerts:</b> holds your note and reminds you; alerts for disk, memory, battery and internet.",
+   "<b>Connection with other OA apps:</b> Radyo, Köprü, Terazi, Harrier and Center can tell Pıtı what's going on while it's running."
+  ]
  }
 ]

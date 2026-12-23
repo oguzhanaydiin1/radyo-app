@@ -28,6 +28,7 @@ APPS = {
     'harrier': {'name': 'Harrier Cleaner', 'icon': '/harrier/img/icon.png', 'href': {'tr': '/harrier/', 'en': '/en/harrier/'}},
     'kopru': {'name': 'Pusula Köprü', 'icon': '/kopru/img/icon.png', 'href': {'tr': '/kopru/', 'en': '/en/kopru/'}},
     'terazi': {'name': 'Terazi', 'icon': '/terazi/img/icon.png', 'href': {'tr': '/terazi/', 'en': '/en/terazi/'}},
+    'piti': {'name': 'Pıtı', 'icon': '/piti/img/icon.png', 'href': {'tr': '/piti/', 'en': '/en/piti/'}},
     'center': {'name': 'OA Labs Center', 'icon': '/center/img/icon.png', 'href': {'tr': '/center/', 'en': '/en/center/'}},
 }
 MAX_ITEMS = 6
