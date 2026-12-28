@@ -17,6 +17,8 @@
  *   GET  /v1/oaplay/steam/owned?id=…  OAPlay: Steam kütüphanesi (STEAM_API_KEY gerekir; oaplay.js)
  *   GET  /v1/kopru/ws/:kutu    Pusula Köprü aktarımı (WebSocket): eşleşmiş iki cihaz farklı ağdayken
  *   PUT/GET/DELETE /v1/kopru/file/:kutu/:id   Aktarılan dosya (geçici, en fazla 100 MB, 24 saat)
+ *   POST/GET /v1/kopru/deprem/:alici  Deprem modu posta kutusu: internete ulaşan telefon taşıdığı
+ *                              şifreli paketleri bırakır, alıcı internete çıkınca alır (7 gün, paket ≤ 8 KB)
  *   GET  /v1/podcast/search, /v1/podcast/feed, /v1/lyrics   OA Radyo web/Android için podcast ve söz vekili (media.js)
  *   POST /v1/site/visit        Site sayfa görüntüleme (oalabs.dev, çerezsiz)
  *   POST /v1/site/live         "Şu an sitede" sinyali (25 sn'de bir); { live } döner
@@ -469,6 +471,8 @@ export default {
       }
       const kf = url.pathname.match(/^\/v1\/kopru\/file\/([A-Za-z0-9_-]{22,64})\/([A-Za-z0-9_-]{8,40})$/);
       if (kf) return await kopruFile(req, env, kf[1], kf[2]);
+      const kd = url.pathname.match(/^\/v1\/kopru\/deprem\/([A-Za-z0-9_-]{10,16})$/);
+      if (kd) return await kopruDeprem(req, env, kd[1]);
 
       if (url.pathname === '/v1/ping' && req.method === 'POST') {
         const r = await ping(req, env);
@@ -762,14 +766,60 @@ async function kopruFile(req, env, box, id) {
   return new Response('Yöntem yok', { status: 405 });
 }
 
-/** Saatlik temizlik: alınmamış eski dosyalar (24 saatten eski). */
+// ---------- Pusula Köprü deprem modu posta kutusu ----------
+// Deprem modunda telefonlar internetsiz birbirine mesaj taşır. İnternete ilk ulaşan telefon taşıdığı
+// paketleri alıcının kutusuna bırakır; alıcı internete çıkınca alır. Kutu adı alıcının açık anahtarından
+// türeyen kısa kimliktir. Kişiye özel paketler uçtan uca şifrelidir; sunucu açamaz, yalnız saklar.
+
+const DEPREM_MAX = 8 * 1024;
+const DEPREM_KEEP_MS = 7 * 24 * 3600 * 1000;
+const DEPREM_BOX_MAX = 300;
+
+async function kopruDeprem(req, env, box) {
+  if (!env.KOPRU_FILES) return json({ ok: false }, 503);
+  const prefix = `deprem/${box}/`;
+  if (req.method === 'POST') {
+    const text = await req.text();
+    if (text.length > DEPREM_MAX) return json({ ok: false, error: 'Çok büyük' }, 413);
+    let p;
+    try {
+      p = JSON.parse(text);
+    } catch {
+      return json({ ok: false }, 400);
+    }
+    if (!p || typeof p.id !== 'string' || !/^[A-Za-z0-9_-]{8,24}$/.test(p.id) || p.to !== box) return json({ ok: false }, 400);
+    const l = await env.KOPRU_FILES.list({ prefix, limit: DEPREM_BOX_MAX });
+    if (l.objects.length >= DEPREM_BOX_MAX && !l.objects.some((o) => o.key === prefix + p.id)) return json({ ok: false, error: 'Kutu dolu' }, 429);
+    await env.KOPRU_FILES.put(prefix + p.id, text, { httpMetadata: { contentType: 'application/json' } });
+    return json({ ok: true });
+  }
+  if (req.method === 'GET') {
+    const l = await env.KOPRU_FILES.list({ prefix, limit: DEPREM_BOX_MAX });
+    const out = [];
+    for (const o of l.objects) {
+      if (Date.now() - (o.uploaded ? o.uploaded.getTime() : 0) > DEPREM_KEEP_MS) continue;
+      const g = await env.KOPRU_FILES.get(o.key);
+      if (!g) continue;
+      try {
+        out.push(JSON.parse(await g.text()));
+      } catch {}
+    }
+    return json(out, 200, { 'Cache-Control': 'no-store' });
+  }
+  return json({ ok: false }, 405);
+}
+
+/** Saatlik temizlik: alınmamış eski dosyalar (24 saatten eski), deprem paketleri (7 günden eski). */
 async function kopruCleanup(env) {
   if (!env.KOPRU_FILES) return;
   const old = Date.now() - 24 * 3600 * 1000;
+  const oldDeprem = Date.now() - DEPREM_KEEP_MS;
   let cursor;
   for (let i = 0; i < 20; i++) {
     const l = await env.KOPRU_FILES.list({ cursor, limit: 500, include: ['customMetadata'] });
-    const del = l.objects.filter((o) => (o.uploaded ? o.uploaded.getTime() : 0) < old).map((o) => o.key);
+    const del = l.objects
+      .filter((o) => (o.uploaded ? o.uploaded.getTime() : 0) < (o.key.startsWith('deprem/') ? oldDeprem : old))
+      .map((o) => o.key);
     if (del.length) await env.KOPRU_FILES.delete(del);
     if (!l.truncated) break;
     cursor = l.cursor;
