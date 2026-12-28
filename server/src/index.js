@@ -17,6 +17,8 @@
  *   GET  /v1/oaplay/steam/owned?id=…  OAPlay: Steam kütüphanesi (STEAM_API_KEY gerekir; oaplay.js)
  *   GET  /v1/kopru/ws/:kutu    Pusula Köprü aktarımı (WebSocket): eşleşmiş iki cihaz farklı ağdayken
  *   PUT/GET/DELETE /v1/kopru/file/:kutu/:id   Aktarılan dosya (geçici, en fazla 100 MB, 24 saat)
+ *   POST/GET/DELETE /v1/kopru/emanet/:id[/burada]  Dijital emanet: anahtarın sunucudaki yarısı ve
+ *                              sahibinin imzalı "buradayım" işaretleri; süre + 48 saat dolunca alıcıya verilir
  *   POST/GET /v1/kopru/deprem/:alici  Deprem modu posta kutusu: internete ulaşan telefon taşıdığı
  *                              şifreli paketleri bırakır, alıcı internete çıkınca alır (7 gün, paket ≤ 8 KB)
  *   GET  /v1/podcast/search, /v1/podcast/feed, /v1/lyrics   OA Radyo web/Android için podcast ve söz vekili (media.js)
@@ -471,6 +473,8 @@ export default {
       }
       const kf = url.pathname.match(/^\/v1\/kopru\/file\/([A-Za-z0-9_-]{22,64})\/([A-Za-z0-9_-]{8,40})$/);
       if (kf) return await kopruFile(req, env, kf[1], kf[2]);
+      const ke = url.pathname.match(/^\/v1\/kopru\/emanet\/([A-Za-z0-9_-]{12,24})(\/burada)?$/);
+      if (ke) return await kopruEmanet(req, env, url, ke[1], !!ke[2]);
       const kd = url.pathname.match(/^\/v1\/kopru\/deprem\/([A-Za-z0-9_-]{10,16})$/);
       if (kd) return await kopruDeprem(req, env, kd[1]);
 
@@ -809,6 +813,129 @@ async function kopruDeprem(req, env, box) {
   return json({ ok: false }, 405);
 }
 
+// ---------- Dijital emanet ----------
+//
+// Sunucu yalnız anahtarın yarısını (S, 32 bayt) ve zamanı tutar; dosyalar alıcının cihazındadır ve
+// diğer yarı (R) yalnız onda durur. S tek başına hiçbir şey açmaz.
+//   POST   /v1/kopru/emanet/:id          {pub, share, days, th, sig}   kur (sahibinin Ed25519 anahtarıyla imzalı)
+//   POST   /v1/kopru/emanet/:id/burada   {ts, sig}                      "buradayım" (sayaç sıfırlanır)
+//   DELETE /v1/kopru/emanet/:id          {ts, sig}                      iptal (S silinir)
+//   GET    /v1/kopru/emanet/:id?t=jeton                                 alıcı: durum; süre+48 saat dolduysa S
+
+const EMANET_GRACE_MS = 48 * 3600 * 1000;
+const EMANET_DAYS = [90, 180, 365];
+
+function b64uToBytes(s) {
+  const b = atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '='));
+  return Uint8Array.from(b, (c) => c.charCodeAt(0));
+}
+
+async function sha256b64u(text) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return btoa(String.fromCharCode(...h)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function edVerify(pubB64u, msg, sigB64u) {
+  try {
+    const pub = b64uToBytes(pubB64u);
+    const sig = b64uToBytes(sigB64u);
+    if (pub.length !== 32 || sig.length !== 64) return false;
+    let key;
+    try {
+      key = await crypto.subtle.importKey('raw', pub, { name: 'Ed25519' }, false, ['verify']);
+      return await crypto.subtle.verify({ name: 'Ed25519' }, key, sig, new TextEncoder().encode(msg));
+    } catch {
+      key = await crypto.subtle.importKey('raw', pub, { name: 'NODE-ED25519', namedCurve: 'NODE-ED25519' }, false, ['verify']);
+      return await crypto.subtle.verify({ name: 'NODE-ED25519' }, key, sig, new TextEncoder().encode(msg));
+    }
+  } catch {
+    return false;
+  }
+}
+
+async function kopruEmanet(req, env, url, id, burada) {
+  if (!env.KOPRU_FILES) return json({ ok: false }, 503);
+  const key = `emanet/${id}.json`;
+  const load = async () => {
+    const g = await env.KOPRU_FILES.get(key);
+    return g ? JSON.parse(await g.text()) : null;
+  };
+  const save = (r) => env.KOPRU_FILES.put(key, JSON.stringify(r), { httpMetadata: { contentType: 'application/json' } });
+  const body = async () => {
+    const t = await req.text();
+    if (t.length > 2048) throw new Error('büyük');
+    return JSON.parse(t);
+  };
+  const fresh = (ts) => typeof ts === 'number' && Math.abs(Date.now() - ts) < 10 * 60 * 1000;
+
+  if (req.method === 'POST' && !burada) {
+    let b;
+    try {
+      b = await body();
+    } catch {
+      return json({ ok: false }, 400);
+    }
+    if (!b || typeof b.pub !== 'string' || typeof b.share !== 'string' || typeof b.th !== 'string' || !EMANET_DAYS.includes(b.days))
+      return json({ ok: false }, 400);
+    if (b64uToBytes(b.share).length !== 32) return json({ ok: false }, 400);
+    if (!(await edVerify(b.pub, `emanet-kur|${id}|${b.share}|${b.days}|${b.th}`, b.sig))) return json({ ok: false }, 403);
+    const old = await load();
+    if (old && old.pub !== b.pub) return json({ ok: false }, 409);
+    const now = Date.now();
+    await save({ v: 1, pub: b.pub, share: b.share, days: b.days, th: b.th, created: old?.created ?? now, last: now });
+    return json({ ok: true });
+  }
+
+  if (req.method === 'POST' && burada) {
+    let b;
+    try {
+      b = await body();
+    } catch {
+      return json({ ok: false }, 400);
+    }
+    const r = await load();
+    if (!r) return json({ ok: false }, 404);
+    if (!fresh(b?.ts) || !(await edVerify(r.pub, `emanet-burada|${id}|${b.ts}`, b.sig))) return json({ ok: false }, 403);
+    // Açılmışsa (S verildiyse) geri alınamaz
+    if (r.released) return json({ ok: false, released: true }, 410);
+    r.last = Date.now();
+    await save(r);
+    return json({ ok: true });
+  }
+
+  if (req.method === 'DELETE') {
+    let b;
+    try {
+      b = await body();
+    } catch {
+      return json({ ok: false }, 400);
+    }
+    const r = await load();
+    if (!r) return json({ ok: true });
+    if (!fresh(b?.ts) || !(await edVerify(r.pub, `emanet-sil|${id}|${b.ts}`, b.sig))) return json({ ok: false }, 403);
+    await env.KOPRU_FILES.delete(key);
+    return json({ ok: true });
+  }
+
+  if (req.method === 'GET') {
+    const r = await load();
+    if (!r) return json({ ok: false }, 404);
+    const t = url.searchParams.get('t') || '';
+    if (!t || (await sha256b64u(t)) !== r.th) return json({ ok: false }, 404);
+    const due = r.last + r.days * 24 * 3600 * 1000;
+    const releaseAt = due + EMANET_GRACE_MS;
+    const now = Date.now();
+    if (now < due) return json({ state: 'aktif' }, 200, { 'Cache-Control': 'no-store' });
+    if (now < releaseAt) return json({ state: 'bekliyor', releaseAt }, 200, { 'Cache-Control': 'no-store' });
+    if (!r.released) {
+      r.released = now;
+      await save(r);
+    }
+    return json({ state: 'acik', releaseAt, share: r.share }, 200, { 'Cache-Control': 'no-store' });
+  }
+  return json({ ok: false }, 405);
+}
+
 /** Saatlik temizlik: alınmamış eski dosyalar (24 saatten eski), deprem paketleri (7 günden eski). */
 async function kopruCleanup(env) {
   if (!env.KOPRU_FILES) return;
@@ -818,6 +945,7 @@ async function kopruCleanup(env) {
   for (let i = 0; i < 20; i++) {
     const l = await env.KOPRU_FILES.list({ cursor, limit: 500, include: ['customMetadata'] });
     const del = l.objects
+      .filter((o) => !o.key.startsWith('emanet/'))
       .filter((o) => (o.uploaded ? o.uploaded.getTime() : 0) < (o.key.startsWith('deprem/') ? oldDeprem : old))
       .map((o) => o.key);
     if (del.length) await env.KOPRU_FILES.delete(del);
