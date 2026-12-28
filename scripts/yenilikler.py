@@ -113,7 +113,7 @@ def app_entries(app, repo, ceviri):
     for sec in re.split(r'^## ', md, flags=re.M)[1:]:
         lines = sec.split('\n'); ver = lines[0].strip()
         if not re.fullmatch(r'\d+\.\d+\.\d+', ver) or ver not in rel or ver in SKIP.get(app, ()): continue
-        items = [re.sub(r'^[•\-*]\s*', '', l).strip() for l in lines[1:] if re.match(r'\s*[•\-*]\s', l)]
+        items = [re.sub(r'^\s*[•\-*]\s*', '', l).strip() for l in lines[1:] if re.match(r'\s*[•\-*]\s', l)]
         if not items: continue
         day, url = rel[ver]
         tr = [md_item(x) for x in items]
